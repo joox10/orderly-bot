@@ -49,7 +49,8 @@ module.exports = {
   'help.tickets': [
     '`/set-support` — support role and panel',
     '`/set-ratings` — ratings channel',
-    '`/ticket-limit` — max open tickets per member',
+    '`/ticket-limit` — max open tickets per member (Free plan: 1)',
+    '`/premium` — your plan and limits',
     '`/auto-close` — close inactive tickets automatically',
     '`/set-form` — questions asked when ordering',
     '`/blacklist` — block members from opening tickets',

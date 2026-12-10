@@ -9,8 +9,8 @@ let dbh;
 const col = (name) => dbh.collection(name);
 
 // ---------- tiny TTL cache ----------
-const TTL = { settings: 30_000, rooms: 60_000, bypass: 30_000, line: 10 * 60_000, whitelist: 30_000 };
-const caches = { settings: new Map(), rooms: new Map(), bypass: new Map(), line: new Map(), whitelist: new Map() };
+const TTL = { settings: 30_000, rooms: 60_000, bypass: 30_000, line: 10 * 60_000, whitelist: 30_000, premium: 30_000 };
+const caches = { settings: new Map(), rooms: new Map(), bypass: new Map(), line: new Map(), whitelist: new Map(), premium: new Map() };
 function cached(name, key) {
   const hit = caches[name].get(key);
   return hit && Date.now() - hit.at < TTL[name] ? hit : null;
@@ -42,6 +42,7 @@ async function connect() {
     col('warnings').createIndex({ status: 1, expires_at: 1 }),
     col('reports').createIndex({ guild_id: 1, post_id: 1, reporter_id: 1 }),
     col('logs').createIndex({ guild_id: 1, category: 1, at: -1 }),
+    col('transcripts').createIndex({ saved_at: 1 }),
   ]);
 
   const open = await col('tickets').find({ status: 'open' }, { projection: { channel_id: 1 } }).toArray();
@@ -553,6 +554,36 @@ async function stats(guildId) {
 }
 
 /** Used when the bot is removed from a guild. */
+// ---------- premium (plan per server; see src/premium.js) ----------
+async function getPremium(guildId) {
+  const hit = cached('premium', guildId);
+  if (hit) return hit.value;
+  return remember('premium', guildId, await col('premium').findOne({ _id: guildId }));
+}
+async function setPremium(guildId, { expiresAt = null, by = null, note = null }) {
+  const now = Date.now();
+  await col('premium').updateOne(
+    { _id: guildId },
+    { $set: { guild_id: guildId, expires_at: expiresAt, granted_by: by, note, updated_at: now }, $setOnInsert: { created_at: now } },
+    { upsert: true },
+  );
+  forget('premium', guildId);
+}
+async function clearPremium(guildId) {
+  const r = await col('premium').deleteOne({ _id: guildId });
+  forget('premium', guildId);
+  return r.deletedCount > 0;
+}
+const listPremium = () => col('premium').find({}).sort({ updated_at: -1 }).toArray();
+async function activePremiumGuildIds(now = Date.now()) {
+  const rows = await col('premium').find({ $or: [{ expires_at: null }, { expires_at: { $gt: now } }] }, { projection: { _id: 1 } }).toArray();
+  return rows.map((r) => r._id);
+}
+/** Free plan: transcripts older than the cutoff are removed, except for the servers in keepGuildIds. */
+async function purgeTranscripts(cutoff, keepGuildIds) {
+  return (await col('transcripts').deleteMany({ saved_at: { $lt: cutoff }, guild_id: { $nin: keepGuildIds } })).deletedCount;
+}
+
 async function deleteGuildData(guildId) {
   const open = await col('tickets').find({ guild_id: guildId, status: 'open' }, { projection: { channel_id: 1 } }).toArray();
   for (const t of open) openChannels.delete(t.channel_id);
@@ -592,5 +623,6 @@ module.exports = {
   sellerStats, setSellerRating, markReminded, updateTicket, addNote,
   createTicket, getTicket, getTicketByChannel, findOpenTicket, countOpenByUser, touchTicket,
   closeTicket, markChannelDeleted, setRating, staleTickets, stats,
+  getPremium, setPremium, clearPremium, listPremium, activePremiumGuildIds, purgeTranscripts,
   deleteGuildData,
 };

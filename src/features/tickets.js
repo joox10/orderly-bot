@@ -7,6 +7,7 @@ const path = require('path');
 const db = require('../db');
 const ui = require('../utils/ui');
 const i18n = require('../i18n');
+const premium = require('../premium');
 const { E } = require('../emojis');
 const { isSupport, isAdmin } = require('../utils/perms');
 const { log, logFile } = require('../utils/logger');
@@ -48,8 +49,9 @@ async function precheck(i, type) {
 
   const existing = await db.findOpenTicket(guild.id, i.user.id, post.message_id, type);
   if (existing) { await say(i, 'warn', t('ticket.existing', { channel: existing.channel_id })); return null; }
-  if ((await db.countOpenByUser(guild.id, i.user.id)) >= settings.ticket_limit) {
-    await say(i, 'warn', t('ticket.limit_reached', { limit: settings.ticket_limit }));
+  const limit = await premium.ticketLimit(guild.id, settings);
+  if ((await db.countOpenByUser(guild.id, i.user.id)) >= limit) {
+    await say(i, 'warn', t('ticket.limit_reached', { limit }));
     return null;
   }
   return { post, room, settings };

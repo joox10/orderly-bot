@@ -4,6 +4,7 @@ const {
 const db = require('../db');
 const ui = require('../utils/ui');
 const i18n = require('../i18n');
+const premium = require('../premium');
 const { E } = require('../emojis');
 const { log } = require('../utils/logger');
 const rooms = require('../features/rooms');
@@ -70,6 +71,13 @@ module.exports = {
 
     const existing = await db.getRoom(channel.id);
     if (existing && existing.guild_id !== i.guild.id) return ui.say(i, 'err', t('room.setup.err_other_guild'));
+
+    if (!existing) {
+      const plan = await premium.getPlan(i.guild.id);
+      if ((await db.listRooms(i.guild.id)).length >= plan.rooms) {
+        return ui.say(i, 'err', t('premium.room_limit', { limit: plan.rooms, plan: t(`premium.plan_${plan.tier}`) }));
+      }
+    }
 
     await db.upsertRoom({
       channel_id: channel.id,

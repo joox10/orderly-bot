@@ -2,6 +2,7 @@ const { SlashCommandBuilder, PermissionFlagsBits: P, InteractionContextType } = 
 const db = require('../db');
 const ui = require('../utils/ui');
 const i18n = require('../i18n');
+const premium = require('../premium');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -15,6 +16,8 @@ module.exports = {
     const t = await i18n.forGuild(i.guild.id);
     const amount = i.options.getInteger('amount', true);
     await db.setSetting(i.guild.id, 'ticket_limit', amount);
-    return ui.say(i, 'ok', t('cfg.limit.set', { amount }));
+    const plan = await premium.getPlan(i.guild.id);
+    const note = amount > plan.ticketCap ? `\n${t('premium.ticket_cap_note', { cap: plan.ticketCap })}` : '';
+    return ui.say(i, 'ok', t('cfg.limit.set', { amount }) + note);
   },
 };

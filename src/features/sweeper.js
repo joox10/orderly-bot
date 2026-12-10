@@ -5,8 +5,20 @@ const { E } = require('../emojis');
 const i18n = require('../i18n');
 const { closeTicket } = require('./tickets');
 const { sweepExpired } = require('./warnings');
+const { PLANS } = require('../premium');
 
 const EVERY_MS = 10 * 60 * 1000;
+const PURGE_EVERY_MS = 60 * 60 * 1000;
+let lastPurge = 0;
+
+// Free plan keeps transcripts for PLANS.free.transcriptDays; Premium servers keep them forever.
+async function purgeTranscripts() {
+  if (Date.now() - lastPurge < PURGE_EVERY_MS) return;
+  lastPurge = Date.now();
+  const cutoff = Date.now() - PLANS.free.transcriptDays * 86_400_000;
+  const removed = await db.purgeTranscripts(cutoff, await db.activePremiumGuildIds());
+  if (removed) console.log(`[transcripts] removed ${removed} older than ${PLANS.free.transcriptDays} days (Free plan)`);
+}
 
 async function remind(client, ticket) {
   await db.markReminded(ticket.id); // mark first so a slow send can't cause a double reminder
@@ -29,6 +41,7 @@ module.exports = function startSweeper(client) {
   const run = async () => {
     try {
       await sweepExpired(client).catch((e) => console.error('[warnings:expire]', e));
+      await purgeTranscripts().catch((e) => console.error('[transcripts:purge]', e));
       const { remind: toRemind, close } = await db.staleTickets(Date.now());
       for (const tk of toRemind) await remind(client, tk).catch(console.error);
       for (const tk of close) {
