@@ -1,0 +1,21 @@
+{
+  "name": "sales-ticket-bot",
+  "version": "1.4.0",
+  "description": "Orderly: product rooms, order tickets, support tools, auto-rating (discord.js v14 + Components V2 + MongoDB)",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy-commands.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3",
+    "dotenv": "^16.4.5",
+    "mongodb": "^6.10.0",
+    "sharp": "^0.35.4"
+  }
+}
