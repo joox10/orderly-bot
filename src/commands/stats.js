@@ -11,6 +11,7 @@ module.exports = {
     .setContexts(InteractionContextType.Guild),
 
   async execute(i) {
+    await i.deferReply(); // the DB query can exceed Discord's 3s window
     const t = await i18n.forGuild(i.guild.id);
     const { totals, rating, topStaff, reasons } = await db.stats(i.guild.id);
     const avg = rating.n ? t('stats.rating_avg', { avg: rating.avg.toFixed(2), n: rating.n }) : t('stats.no_ratings');
