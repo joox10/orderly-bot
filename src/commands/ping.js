@@ -14,8 +14,9 @@ module.exports = {
     .setContexts(InteractionContextType.Guild),
 
   async execute(i) {
-    const t = await i18n.forGuild(i.guild.id);
     const latency = Math.max(0, Date.now() - i.createdTimestamp);
+    await i.deferReply(); // ack within 3s even on a cold cache (fixes Unknown interaction 10062)
+    const t = await i18n.forGuild(i.guild.id);
     const ws = i.client.ws.ping;
     return ui.sayPublic(i, ui.COLORS.ok, t('ping.title'),
       [
