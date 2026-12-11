@@ -553,6 +553,13 @@ async function stats(guildId) {
   };
 }
 
+/** Newest tickets first, for the dashboard list (no notes/answers). */
+async function recentTickets(guildId, limit = 30) {
+  return col('tickets')
+    .find({ guild_id: guildId }, { projection: { id: 1, code: 1, status: 1, customer_id: 1, author_id: 1, type: 1, rating: 1, close_reason: 1, claimed_by: 1, created_at: 1, closed_at: 1 } })
+    .sort({ created_at: -1 }).limit(limit).toArray();
+}
+
 /** Used when the bot is removed from a guild. */
 // ---------- premium (plan per server; see src/premium.js) ----------
 async function getPremium(guildId) {
@@ -622,7 +629,7 @@ module.exports = {
   addBlacklist, removeBlacklist, getBlacklist, listBlacklist,
   sellerStats, setSellerRating, markReminded, updateTicket, addNote,
   createTicket, getTicket, getTicketByChannel, findOpenTicket, countOpenByUser, touchTicket,
-  closeTicket, markChannelDeleted, setRating, staleTickets, stats,
+  closeTicket, markChannelDeleted, setRating, staleTickets, stats, recentTickets,
   getPremium, setPremium, clearPremium, listPremium, activePremiumGuildIds, purgeTranscripts,
   deleteGuildData,
 };
