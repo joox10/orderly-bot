@@ -1,6 +1,6 @@
 // ---- Edit these three values only ----
 const ORDERLY = {
-  clientId: '',                        // Discord Application ID (Developer Portal > General Information). Empty = invite buttons open the support server.
+  clientId: '1577316193981694073',                        // Discord Application ID (Developer Portal > General Information). Empty = invite buttons open the support server.
   permissions: '1100317453328',        // same permission set as src/config.js
   support: 'https://discord.gg/pWtsJxC4qH',
 };
