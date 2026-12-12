@@ -55,6 +55,8 @@ module.exports = {
     '`/set-form` — questions asked when ordering',
     '`/set-payments` — Premium: payment methods in the order form',
     '`/set-color` — Premium: accent colour of panels and cards',
+    '`/set-leaderboard` — Premium: seller leaderboard in a channel',
+    '`/analytics` — Premium: ticket numbers for 7/30/90 days',
     '`/blacklist` — block members from opening tickets',
     '`/message` — customize the bot\'s messages (buttons stay fixed)',
     '`/welcome-image` — optional image inside the ticket welcome message',

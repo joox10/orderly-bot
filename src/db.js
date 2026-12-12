@@ -64,6 +64,8 @@ const SETTING_DEFAULTS = {
   post_cooldown: 0,        // seconds between posts per member in product rooms (0 = off)
   banned_words: [],
   form_questions: [],      // questions shown in a form before an order ticket opens
+  leaderboard_channel_id: null,  // Premium: channel with the auto-updated seller leaderboard
+  leaderboard_message_id: null,
   brand_color: null,       // Premium: accent colour (0xRRGGBB) of ticket panels, seller cards and stats
   payment_methods: [],     // Premium: options of the payment-method menu in the order form (max 10)
   messages: {},            // custom texts edited with /message
@@ -556,6 +558,63 @@ async function stats(guildId) {
 }
 
 /** Used when the bot is removed from a guild. */
+/** Top sellers by completed orders since `since` (ms). Ties: higher rating, then more orders. */
+async function topSellers(guildId, since, limit = 10) {
+  const rows = await col('tickets')
+    .find({ guild_id: guildId, type: 'order', author_id: { $ne: null }, created_at: { $gte: since } },
+      { projection: { author_id: 1, close_key: 1, seller_rating: 1 } })
+    .toArray();
+  const by = new Map();
+  for (const r of rows) {
+    const s = by.get(r.author_id) ?? { user_id: r.author_id, orders: 0, completed: 0, sum: 0, n: 0 };
+    s.orders += 1;
+    if (r.close_key === 'completed') s.completed += 1;
+    if (r.seller_rating != null) { s.sum += r.seller_rating; s.n += 1; }
+    by.set(r.author_id, s);
+  }
+  return [...by.values()]
+    .map((s) => ({ user_id: s.user_id, orders: s.orders, completed: s.completed, avg: s.n ? s.sum / s.n : null, n: s.n }))
+    .sort((a, b) => b.completed - a.completed || (b.avg ?? 0) - (a.avg ?? 0) || b.orders - a.orders)
+    .slice(0, limit);
+}
+
+/** Ticket numbers for the Premium /analytics report. */
+async function analytics(guildId, since) {
+  const rows = await col('tickets')
+    .find({ guild_id: guildId, created_at: { $gte: since } },
+      { projection: { type: 1, status: 1, created_at: 1, closed_at: 1, close_key: 1, rating: 1 } })
+    .toArray();
+  const closed = rows.filter((r) => r.status === 'closed');
+  const rated = rows.filter((r) => r.rating != null);
+  const times = closed.filter((r) => r.closed_at).map((r) => r.closed_at - r.created_at);
+  const perDay = {};
+  const perHour = new Array(24).fill(0);
+  for (const r of rows) {
+    const d = new Date(r.created_at);
+    const key = d.toISOString().slice(0, 10);
+    perDay[key] = (perDay[key] ?? 0) + 1;
+    perHour[d.getUTCHours()] += 1;
+  }
+  return {
+    opened: rows.length,
+    orders: rows.filter((r) => r.type === 'order').length,
+    support: rows.filter((r) => r.type === 'support').length,
+    open: rows.length - closed.length,
+    closed: closed.length,
+    completed: closed.filter((r) => r.close_key === 'completed').length,
+    rating: { avg: rated.length ? rated.reduce((s, r) => s + r.rating, 0) / rated.length : null, n: rated.length },
+    avgCloseMs: times.length ? times.reduce((s, x) => s + x, 0) / times.length : null,
+    perDay,
+    busiestHour: rows.length ? perHour.indexOf(Math.max(...perHour)) : null,
+  };
+}
+
+/** Servers that asked for a leaderboard channel. */
+async function leaderboardGuilds() {
+  const rows = await col('settings').find({ leaderboard_channel_id: { $ne: null } }, { projection: { _id: 1 } }).toArray();
+  return rows.map((r) => r._id);
+}
+
 // ---------- premium (plan per server; see src/premium.js) ----------
 async function getPremium(guildId) {
   const hit = cached('premium', guildId);
@@ -611,6 +670,7 @@ async function deleteGuildData(guildId) {
 }
 
 module.exports = {
+  topSellers, analytics, leaderboardGuilds,
   connect, close,
   getSettings, setSetting,
   setLineImage, removeLineImage, getLineImage, setWelcomeImage, removeWelcomeImage, getWelcomeImage,

@@ -5,6 +5,7 @@ const { E } = require('../emojis');
 const i18n = require('../i18n');
 const { closeTicket } = require('./tickets');
 const { sweepExpired } = require('./warnings');
+const leaderboard = require('./leaderboard');
 const { PLANS } = require('../premium');
 
 const EVERY_MS = 10 * 60 * 1000;
@@ -42,6 +43,7 @@ module.exports = function startSweeper(client) {
     try {
       await sweepExpired(client).catch((e) => console.error('[warnings:expire]', e));
       await purgeTranscripts().catch((e) => console.error('[transcripts:purge]', e));
+      await leaderboard.refreshAll(client).catch((e) => console.error('[leaderboard:refresh]', e));
       const { remind: toRemind, close } = await db.staleTickets(Date.now());
       for (const tk of toRemind) await remind(client, tk).catch(console.error);
       for (const tk of close) {
