@@ -3,8 +3,8 @@
 const db = require('./db');
 
 const PLANS = {
-  free: { rooms: 3, ticketCap: 1, transcriptDays: 30 },
-  premium: { rooms: 30, ticketCap: 10, transcriptDays: null }, // null = no limit
+  free: { rooms: 3, ticketCap: 1, transcriptDays: 30, formQuestions: 2, paymentMenu: false },
+  premium: { rooms: 30, ticketCap: 10, transcriptDays: null, formQuestions: 5, paymentMenu: true }, // null = no limit
 };
 
 /** @returns {Promise<{tier:'free'|'premium', premium:boolean, expires_at:number|null, rooms:number, ticketCap:number, transcriptDays:number|null}>} */

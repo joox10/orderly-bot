@@ -2,6 +2,7 @@ const {
   ChannelType, PermissionFlagsBits: P, MessageFlags,
   ActionRowBuilder, UserSelectMenuBuilder, ChannelSelectMenuBuilder,
   ModalBuilder, TextInputBuilder, TextInputStyle, AttachmentBuilder,
+  LabelBuilder, StringSelectMenuBuilder,
 } = require('discord.js');
 const path = require('path');
 const db = require('../db');
@@ -57,9 +58,17 @@ async function precheck(i, type) {
   return { post, room, settings };
 }
 
-function orderFormModal(questions, t) {
+/** What the order form asks, limited by the server's plan. Discord allows 5 inputs in one form. */
+async function formSpec(guildId, settings) {
+  const plan = await premium.getPlan(guildId);
+  const methods = plan.paymentMenu ? (settings.payment_methods ?? []).slice(0, 10) : [];
+  const textSlots = Math.max(0, Math.min(5 - (methods.length ? 1 : 0), plan.formQuestions));
+  return { questions: (settings.form_questions ?? []).slice(0, textSlots), methods };
+}
+
+function orderFormModal({ questions, methods }, t) {
   const modal = new ModalBuilder().setCustomId('order_form').setTitle(t('ticket.order_form_title'));
-  questions.slice(0, 5).forEach((q, idx) => {
+  questions.forEach((q, idx) => {
     modal.addComponents(
       new ActionRowBuilder().addComponents(
         new TextInputBuilder()
@@ -68,6 +77,12 @@ function orderFormModal(questions, t) {
       ),
     );
   });
+  if (methods.length) {
+    const select = new StringSelectMenuBuilder().setCustomId('pay').setPlaceholder(t('form.payment_placeholder'))
+      .setMinValues(1).setMaxValues(1)
+      .addOptions(methods.map((m) => ({ label: String(m).slice(0, 25), value: String(m).slice(0, 25) })));
+    modal.addLabelComponents(new LabelBuilder().setLabel(t('form.payment_label')).setStringSelectMenuComponent(select));
+  }
   return modal;
 }
 
@@ -75,8 +90,8 @@ function orderFormModal(questions, t) {
 async function onOrderButton(i) {
   const ctx = await precheck(i, 'order');
   if (!ctx) return;
-  const questions = ctx.settings.form_questions ?? [];
-  if (questions.length) return i.showModal(orderFormModal(questions, await i18n.forGuild(i.guild.id)));
+  const spec = await formSpec(i.guild.id, ctx.settings);
+  if (spec.questions.length || spec.methods.length) return i.showModal(orderFormModal(spec, await i18n.forGuild(i.guild.id)));
   return createTicket(i, 'order', ctx, null);
 }
 
@@ -84,8 +99,13 @@ async function onOrderButton(i) {
 async function onOrderForm(i) {
   const ctx = await precheck(i, 'order');
   if (!ctx) return;
-  const questions = ctx.settings.form_questions ?? [];
-  const answers = questions.slice(0, 5).map((q, idx) => ({ q, a: i.fields.getTextInputValue(`q${idx}`).trim() }));
+  const t = await i18n.forGuild(i.guild.id);
+  const { questions, methods } = await formSpec(i.guild.id, ctx.settings);
+  const answers = questions.map((q, idx) => ({ q, a: i.fields.getTextInputValue(`q${idx}`).trim() }));
+  if (methods.length) {
+    const [choice] = i.fields.getStringSelectValues('pay');
+    if (choice && methods.some((m) => String(m).slice(0, 25) === choice)) answers.push({ q: t('form.payment_label'), a: choice });
+  }
   return createTicket(i, 'order', ctx, answers);
 }
 
@@ -454,4 +474,5 @@ module.exports = {
   onOrderButton, onOrderForm, onSupportButton, closeTicket,
   onSupportMenu, onMemberPicked, onTransferPicked, onRenameModal, onClaim,
   onCloseButton, onCloseReason, onCloseModal,
+  _test: { formSpec, orderFormModal },
 };

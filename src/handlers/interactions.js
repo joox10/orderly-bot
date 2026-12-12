@@ -7,6 +7,7 @@ const warnings = require('../features/warnings');
 const seller = require('../features/seller');
 const rooms = require('../features/rooms');
 const form = require('../commands/set-form');
+const payments = require('../commands/set-payments');
 const help = require('../commands/help');
 const message = require('../commands/message');
 
@@ -61,6 +62,7 @@ async function route(i) {
     if (id === 'order_form') return tickets.onOrderForm(i);
     if (id.startsWith('warn_modal:')) return warnings.onWarnModal(i);
     if (id === 'setform_modal') return form.onModal(i);
+    if (id === 'setpay_modal') return payments.onModal(i);
     if (id.startsWith('msg_modal:')) return message.onModal(i);
   }
 }
