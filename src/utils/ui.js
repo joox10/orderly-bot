@@ -99,7 +99,7 @@ function supportMenu(lang) {
  * Components for the first message inside a ticket:
  *   [ text with mentions ]  +  [ container: welcome + info + support menu + claim/close buttons ]
  */
-function ticketPanel(ticket, settings) {
+function ticketPanel(ticket, settings, accent = null) {
   const t = i18n.forLang(settings.language);
   const isOrder = ticket.type === 'order';
   const mentions = [`<@${ticket.customer_id}>`];
@@ -130,7 +130,7 @@ function ticketPanel(ticket, settings) {
     .setStyle(ButtonStyle.Danger);
 
   const container = new ContainerBuilder()
-    .setAccentColor(COLORS.brand)
+    .setAccentColor(accent ?? COLORS.brand)
     .addTextDisplayComponents(
       text(isOrder ? `## ${E.panelOrder} ${t('ui.panel.title_order')}` : `## ${E.panelSupport} ${t('ui.panel.title_support')}`),
       text(welcome),

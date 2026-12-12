@@ -168,7 +168,7 @@ async function createTicket(i, type, { post, room, settings }, answers) {
     });
 
     await channel.send({
-      components: ui.ticketPanel(ticket, settings),
+      components: ui.ticketPanel(ticket, settings, await premium.brandColor(guild.id, settings)),
       files: welcomeImg ? [new AttachmentBuilder(welcomeImg.buffer, { name: ticket.welcome_image })] : [],
       flags: V2,
       allowedMentions: {
@@ -192,7 +192,7 @@ async function createTicket(i, type, { post, room, settings }, answers) {
 // support tools
 // =====================================================================
 async function resetPanel(message, ticket, settings) {
-  await message.edit({ components: ui.ticketPanel(ticket, settings), flags: V2, allowedMentions: { parse: [] } }).catch(() => {});
+  await message.edit({ components: ui.ticketPanel(ticket, settings, await premium.brandColor(message.guildId, settings)), flags: V2, allowedMentions: { parse: [] } }).catch(() => {});
 }
 
 async function openTicketOrFail(i) {
@@ -218,7 +218,7 @@ async function onSupportMenu(i) {
   const choice = i.values[0];
 
   if (choice === 'reload') {
-    return i.update({ components: ui.ticketPanel(ticket, settings), flags: V2, allowedMentions: { parse: [] } });
+    return i.update({ components: ui.ticketPanel(ticket, settings, await premium.brandColor(i.guildId, settings)), flags: V2, allowedMentions: { parse: [] } });
   }
 
   if (choice === 'add_member' || choice === 'remove_member') {
@@ -337,7 +337,7 @@ async function onClaim(i) {
   const next = ticket.claimed_by ? null : i.user.id;
   await db.updateTicket(ticket.id, { claimed_by: next });
 
-  await i.update({ components: ui.ticketPanel({ ...ticket, claimed_by: next }, settings), flags: V2, allowedMentions: { parse: [] } });
+  await i.update({ components: ui.ticketPanel({ ...ticket, claimed_by: next }, settings, await premium.brandColor(i.guildId, settings)), flags: V2, allowedMentions: { parse: [] } });
   await i.channel
     .send({ content: next ? `${E.claim} ${t('ticket.claimed_log', { user: i.user })}` : `${E.unclaim} ${t('ticket.unclaimed_log', { user: i.user })}`, allowedMentions: { parse: [] } })
     .catch(() => {});

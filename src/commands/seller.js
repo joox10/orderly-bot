@@ -2,6 +2,7 @@ const {
   SlashCommandBuilder, InteractionContextType, AttachmentBuilder, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder,
 } = require('discord.js');
 const db = require('../db');
+const premium = require('../premium');
 const ui = require('../utils/ui');
 const i18n = require('../i18n');
 const { E } = require('../emojis');
@@ -17,6 +18,7 @@ module.exports = {
   async execute(i) {
     await i.deferReply(); // public: visible to everyone
     const t = await i18n.forGuild(i.guild.id);
+    const accent = await premium.brandColor(i.guild.id, await db.getSettings(i.guild.id));
     const user = i.options.getUser('user') ?? i.user;
     const s = await db.sellerStats(i.guild.id, user.id);
     const member = await i.guild.members.fetch(user.id).catch(() => null);
@@ -36,7 +38,7 @@ module.exports = {
         },
       });
       if (png) {
-        const container = new ContainerBuilder().setAccentColor(ui.COLORS.brand)
+        const container = new ContainerBuilder().setAccentColor(accent)
           .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL('attachment://seller.png')))
           .addTextDisplayComponents(ui.text(`${E.seller} <@${user.id}>`));
         return await i.editReply({
@@ -51,7 +53,7 @@ module.exports = {
     }
 
     // 2) text fallback
-    return ui.sayPublic(i, ui.COLORS.brand, `## ${E.seller} ${t('seller.title', { user: user.id })}`,
+    return ui.sayPublic(i, accent, `## ${E.seller} ${t('seller.title', { user: user.id })}`,
       [
         t('seller.posts', { n: s.posts }),
         t('seller.sold', { n: s.sold }),

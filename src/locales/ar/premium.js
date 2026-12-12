@@ -34,4 +34,10 @@ module.exports = {
   'payments.saved': 'تم حفظ {count} طريقة دفع. العميل بيختار واحدة في فورم الطلب.',
   'payments.disabled': 'تم إيقاف قائمة طرق الدفع.',
   'premium.feature_locked': 'دي ميزة **بريميوم**. شوف `/premium` أو اسأل في سيرفر الدعم.',
+  'color.bad_hex': 'اللون ده مش صحيح. استخدم كود hex زي `#1E5AFF`.',
+  'color.saved': 'تم ضبط اللون على **{value}**. بانل التذاكر وكارت البائع والإحصائيات هتستخدمه.',
+  'color.reset_done': 'رجعنا للأزرق الافتراضي بتاع Orderly.',
+  'color.default': 'الافتراضي',
+  'color.log_title': 'لون الواجهة اتغيّر',
+  'color.log_body': '**اللون:** {value}\n**بواسطة:** <@{by}>',
 };

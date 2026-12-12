@@ -64,6 +64,7 @@ const SETTING_DEFAULTS = {
   post_cooldown: 0,        // seconds between posts per member in product rooms (0 = off)
   banned_words: [],
   form_questions: [],      // questions shown in a form before an order ticket opens
+  brand_color: null,       // Premium: accent colour (0xRRGGBB) of ticket panels, seller cards and stats
   payment_methods: [],     // Premium: options of the payment-method menu in the order form (max 10)
   messages: {},            // custom texts edited with /message
   // logs: one channel per category (falls back to logs_channel_id)

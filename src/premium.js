@@ -3,8 +3,8 @@
 const db = require('./db');
 
 const PLANS = {
-  free: { rooms: 3, ticketCap: 1, transcriptDays: 30, formQuestions: 2, paymentMenu: false },
-  premium: { rooms: 30, ticketCap: 10, transcriptDays: null, formQuestions: 5, paymentMenu: true }, // null = no limit
+  free: { rooms: 3, ticketCap: 1, transcriptDays: 30, formQuestions: 2, paymentMenu: false, customColor: false },
+  premium: { rooms: 30, ticketCap: 10, transcriptDays: null, formQuestions: 5, paymentMenu: true, customColor: true }, // null = no limit
 };
 
 /** @returns {Promise<{tier:'free'|'premium', premium:boolean, expires_at:number|null, rooms:number, ticketCap:number, transcriptDays:number|null}>} */
@@ -21,6 +21,13 @@ const isPremium = async (guildId) => (await getPlan(guildId)).premium;
 async function ticketLimit(guildId, settings) {
   const plan = await getPlan(guildId);
   return Math.min(settings.ticket_limit, plan.ticketCap);
+}
+
+const DEFAULT_BRAND = 0x5865f2;
+/** Accent colour of customer-facing panels: the server's own colour on Premium, Orderly's blue otherwise. */
+async function brandColor(guildId, settings) {
+  if (settings.brand_color == null) return DEFAULT_BRAND;
+  return (await getPlan(guildId)).customColor ? settings.brand_color : DEFAULT_BRAND;
 }
 
 // ---------- who may grant Premium ----------
@@ -42,4 +49,4 @@ async function ownerIds(client) {
 }
 const isBotOwner = async (client, userId) => (await ownerIds(client)).has(userId);
 
-module.exports = { PLANS, getPlan, isPremium, ticketLimit, isBotOwner };
+module.exports = { PLANS, DEFAULT_BRAND, getPlan, isPremium, ticketLimit, brandColor, isBotOwner };

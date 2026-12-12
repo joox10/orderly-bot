@@ -54,6 +54,7 @@ module.exports = {
     '`/auto-close` — close inactive tickets automatically',
     '`/set-form` — questions asked when ordering',
     '`/set-payments` — Premium: payment methods in the order form',
+    '`/set-color` — Premium: accent colour of panels and cards',
     '`/blacklist` — block members from opening tickets',
     '`/message` — customize the bot\'s messages (buttons stay fixed)',
     '`/welcome-image` — optional image inside the ticket welcome message',

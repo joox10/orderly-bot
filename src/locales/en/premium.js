@@ -34,4 +34,10 @@ module.exports = {
   'payments.saved': '{count} payment method(s) saved. Customers pick one in the order form.',
   'payments.disabled': 'The payment-method menu was turned off.',
   'premium.feature_locked': 'This is a **Premium** feature. See `/premium` for the plan or ask in the support server.',
+  'color.bad_hex': 'That is not a valid colour. Use a hex code like `#1E5AFF`.',
+  'color.saved': 'Accent colour set to **{value}**. Ticket panels, seller cards and stats now use it.',
+  'color.reset_done': 'Back to the default Orderly blue.',
+  'color.default': 'default',
+  'color.log_title': 'Accent colour changed',
+  'color.log_body': '**Colour:** {value}\n**By:** <@{by}>',
 };

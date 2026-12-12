@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits: P, InteractionContextType } = require('discord.js');
 const db = require('../db');
+const premium = require('../premium');
 const ui = require('../utils/ui');
 const i18n = require('../i18n');
 
@@ -20,7 +21,7 @@ module.exports = {
       : '—';
     const why = reasons.length ? reasons.map((r) => `• ${r.close_reason} — ${r.c}`).join('\n') : '—';
 
-    return ui.sayPublic(i, ui.COLORS.brand,
+    return ui.sayPublic(i, await premium.brandColor(i.guild.id, await db.getSettings(i.guild.id)),
       `## 📊 ${t('stats.title')}`,
       t('stats.totals', { total: totals.total, open: totals.open, closed: totals.closed, avg }),
       '---',
