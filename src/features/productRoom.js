@@ -36,6 +36,9 @@ const normalize = (s) =>
     .replace(/[ً-ٰٟـ]/g, '')
     .replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
+const premium = require('../premium');
+const { matcher } = require('../utils/textmatch');
+
 const findBannedWord = (content, words) => {
   const text = normalize(content);
   return words.find((w) => w && text.includes(normalize(w)));
@@ -214,7 +217,9 @@ async function handleProductMessage(message, room) {
   }
 
   // 2b) banned words
-  const banned = findBannedWord(content, settings.banned_words ?? []);
+  // Premium servers get the smart filter (n1tr0, 7ـساب, ب9ت ...); Free keeps the basic one.
+  const words = settings.banned_words ?? [];
+  const banned = words.length && (await premium.isPremium(guild.id)) ? matcher(words)(content) : findBannedWord(content, words);
   if (banned) {
     if (!(await deleteOriginal(message, t))) return;
     await dm(author, t('room.dm.banned', { e: E.words, channel: channel.id }));

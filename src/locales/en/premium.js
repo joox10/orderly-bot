@@ -57,4 +57,7 @@ module.exports = {
   'analytics.days': '{n} days',
   'analytics.hours': '{n} h',
   'analytics.minutes': '{n} min',
+  'cfg.words.test_hit': 'Caught — it matches ||{word}||.',
+  'cfg.words.test_miss': 'Not caught.',
+  'cfg.words.test_basic': 'Free plan: basic matching only. Premium also catches disguised spellings like `n1tr0` or `7ـساب`.',
 };

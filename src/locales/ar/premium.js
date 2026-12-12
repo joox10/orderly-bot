@@ -57,4 +57,7 @@ module.exports = {
   'analytics.days': '{n} يوم',
   'analytics.hours': '{n} ساعة',
   'analytics.minutes': '{n} دقيقة',
+  'cfg.words.test_hit': 'هيتمسك — بيطابق ||{word}||.',
+  'cfg.words.test_miss': 'مش هيتمسك.',
+  'cfg.words.test_basic': 'الخطة المجانية: مطابقة عادية بس. البريميوم بيمسك كمان الكتابة المموّهة زي `n1tr0` أو `7ـساب`.',
 };
