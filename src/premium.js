@@ -2,17 +2,11 @@
 // (granted by the bot owner with /premium grant). Everything else is the Free plan.
 const db = require('./db');
 
-const PLANS = {
-  free: { rooms: 3, ticketCap: 1, transcriptDays: 30 },
-  premium: { rooms: 30, ticketCap: 10, transcriptDays: null }, // null = no limit
-};
+const { PLANS, planFor } = require('./plans');
 
 /** @returns {Promise<{tier:'free'|'premium', premium:boolean, expires_at:number|null, rooms:number, ticketCap:number, transcriptDays:number|null}>} */
 async function getPlan(guildId) {
-  const row = await db.getPremium(guildId);
-  const active = !!row && (row.expires_at == null || row.expires_at > Date.now());
-  const tier = active ? 'premium' : 'free';
-  return { tier, premium: active, expires_at: active ? (row.expires_at ?? null) : null, ...PLANS[tier] };
+  return planFor(await db.getPremium(guildId));
 }
 
 const isPremium = async (guildId) => (await getPlan(guildId)).premium;
