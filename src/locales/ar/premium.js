@@ -69,4 +69,8 @@ module.exports = {
   'gban.added': '<@{user}> اتحظر في كل السيرفرات.',
   'gban.removed': '<@{user}> اتشال عنه الحظر.',
   'gban.bad_target': 'مينفعش تحظر الحساب ده.',
+  'audit.title': 'تغييرات الإعدادات',
+  'audit.empty': 'لسه مفيش حاجة اتسجلت. من دلوقتي كل تغيير في الإعدادات هيظهر هنا.',
+  'audit.no_such_page': 'مفيش صفحة بالرقم ده.',
+  'audit.footer': 'صفحة {page} من {pages} · {total} سجل · بيتحفظ سنة',
 };

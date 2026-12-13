@@ -10,13 +10,15 @@ const form = require('../commands/set-form');
 const payments = require('../commands/set-payments');
 const help = require('../commands/help');
 const message = require('../commands/message');
+const audit = require('../features/audit');
 
 async function route(i) {
   // ----- slash commands -----
   if (i.isChatInputCommand()) {
     const cmd = i.client.commands.get(i.commandName);
     if (!cmd) return;
-    return cmd.execute(i);
+    await cmd.execute(i);
+    return audit.afterCommand(i);
   }
 
   const id = i.customId ?? '';
@@ -61,8 +63,8 @@ async function route(i) {
     if (id.startsWith('rate_modal:') || id.startsWith('srate_modal:')) return rating.onRateModal(i);
     if (id === 'order_form') return tickets.onOrderForm(i);
     if (id.startsWith('warn_modal:')) return warnings.onWarnModal(i);
-    if (id === 'setform_modal') return form.onModal(i);
-    if (id === 'setpay_modal') return payments.onModal(i);
+    if (id === 'setform_modal') return form.onModal(i).then(() => audit.afterModal(i));
+    if (id === 'setpay_modal') return payments.onModal(i).then(() => audit.afterModal(i));
     if (id.startsWith('msg_modal:')) return message.onModal(i);
   }
 }

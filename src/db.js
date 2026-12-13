@@ -42,6 +42,8 @@ async function connect() {
     col('warnings').createIndex({ status: 1, expires_at: 1 }),
     col('reports').createIndex({ guild_id: 1, post_id: 1, reporter_id: 1 }),
     col('logs').createIndex({ guild_id: 1, category: 1, at: -1 }),
+    col('audit_log').createIndex({ guild_id: 1, at: -1 }),
+    col('audit_log').createIndex({ exp: 1 }, { expireAfterSeconds: 0 }),
     col('transcripts').createIndex({ saved_at: 1 }),
   ]);
 
@@ -637,6 +639,18 @@ async function leaderboardGuilds() {
   return rows.map((r) => r._id);
 }
 
+// ---------- audit log (Premium) ----------
+const AUDIT_KEEP_MS = 365 * 86_400_000;
+const addAudit = (e) => col('audit_log').insertOne({ ...e, at: Date.now(), exp: new Date(Date.now() + AUDIT_KEEP_MS) });
+async function listAudit(guildId, { userId = null, skip = 0, limit = 10 } = {}) {
+  const filter = { guild_id: guildId, ...(userId ? { user_id: userId } : {}) };
+  const [rows, total] = await Promise.all([
+    col('audit_log').find(filter).sort({ at: -1 }).skip(skip).limit(limit).toArray(),
+    col('audit_log').countDocuments(filter),
+  ]);
+  return { rows, total };
+}
+
 // ---------- premium (plan per server; see src/premium.js) ----------
 async function getPremium(guildId) {
   const hit = cached('premium', guildId);
@@ -683,6 +697,7 @@ async function deleteGuildData(guildId) {
     col('warnings').deleteMany({ guild_id: guildId }),
     col('reports').deleteMany({ guild_id: guildId }),
     col('logs').deleteMany({ guild_id: guildId }),
+    col('audit_log').deleteMany({ guild_id: guildId }),
     col('transcripts').deleteMany({ guild_id: guildId }),
     col('line_images').deleteOne({ _id: guildId }),
     col('line_images').deleteOne({ _id: `welcome:${guildId}` }),
@@ -692,6 +707,7 @@ async function deleteGuildData(guildId) {
 }
 
 module.exports = {
+  addAudit, listAudit,
   getGlobalBan, addGlobalBan, removeGlobalBan, listGlobalBans,
   topSellers, analytics, leaderboardGuilds,
   connect, close,

@@ -57,6 +57,7 @@ module.exports = {
     '`/set-color` — Premium: accent colour of panels and cards',
     '`/set-leaderboard` — Premium: seller leaderboard in a channel',
     '`/analytics` — Premium: ticket numbers for 7/30/90 days',
+    '`/audit` — Premium: who changed which setting',
     '`/blacklist` — block members from opening tickets',
     '`/message` — customize the bot\'s messages (buttons stay fixed)',
     '`/welcome-image` — optional image inside the ticket welcome message',

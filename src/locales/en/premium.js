@@ -69,4 +69,8 @@ module.exports = {
   'gban.added': '<@{user}> is now blocked in every server.',
   'gban.removed': '<@{user}> is no longer blocked.',
   'gban.bad_target': 'You cannot block that account.',
+  'audit.title': 'Settings changes',
+  'audit.empty': 'Nothing recorded yet. From now on every settings change is listed here.',
+  'audit.no_such_page': 'There is no such page.',
+  'audit.footer': 'Page {page} of {pages} · {total} entries · kept for 1 year',
 };
