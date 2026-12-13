@@ -60,6 +60,7 @@ module.exports = {
     '`/audit` — Premium: who changed which setting',
     '`/reply` — Premium: saved answers for tickets',
     '`/ticket-sla` — Premium: remind support about unclaimed tickets',
+    '`/priority` — Premium: mark a ticket normal, high or urgent',
     '`/blacklist` — block members from opening tickets',
     '`/message` — customize the bot\'s messages (buttons stay fixed)',
     '`/welcome-image` — optional image inside the ticket welcome message',

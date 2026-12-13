@@ -374,6 +374,11 @@ function touchTicket(channelId) {
     .catch((e) => console.error('[db.touchTicket]', e.message));
 }
 
+/** Premium ticket priority: 'normal' | 'high' | 'urgent'. */
+async function setTicketPriority(channelId, priority) {
+  await col('tickets').updateMany({ channel_id: channelId, status: 'open' }, { $set: { priority } });
+}
+
 /** Atomic: true only for the caller that actually closed it. */
 async function closeTicket(id, reason, closedBy, key = 'other') {
   const doc = await col('tickets').findOneAndUpdate(
@@ -739,7 +744,7 @@ module.exports = {
   addPost, getPost, markPostSold, updatePost,
   addBlacklist, removeBlacklist, getBlacklist, listBlacklist,
   sellerStats, setSellerRating, markReminded, updateTicket, addNote,
-  createTicket, getTicket, getTicketByChannel, findOpenTicket, countOpenByUser, touchTicket,
+  createTicket, setTicketPriority, getTicket, getTicketByChannel, findOpenTicket, countOpenByUser, touchTicket,
   closeTicket, markChannelDeleted, setRating, staleTickets, stats,
   getPremium, setPremium, clearPremium, listPremium, activePremiumGuildIds, purgeTranscripts,
   deleteGuildData,
