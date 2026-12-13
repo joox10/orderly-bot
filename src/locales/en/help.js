@@ -58,6 +58,8 @@ module.exports = {
     '`/set-leaderboard` — Premium: seller leaderboard in a channel',
     '`/analytics` — Premium: ticket numbers for 7/30/90 days',
     '`/audit` — Premium: who changed which setting',
+    '`/reply` — Premium: saved answers for tickets',
+    '`/ticket-sla` — Premium: remind support about unclaimed tickets',
     '`/blacklist` — block members from opening tickets',
     '`/message` — customize the bot\'s messages (buttons stay fixed)',
     '`/welcome-image` — optional image inside the ticket welcome message',

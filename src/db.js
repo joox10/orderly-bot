@@ -66,6 +66,8 @@ const SETTING_DEFAULTS = {
   post_cooldown: 0,        // seconds between posts per member in product rooms (0 = off)
   banned_words: [],
   form_questions: [],      // questions shown in a form before an order ticket opens
+  sla_hours: 0,                  // Premium: remind support when a ticket is still unclaimed after this many hours (0 = off)
+  canned_replies: [],            // Premium: [{ name, text }] saved answers for /reply send
   leaderboard_channel_id: null,  // Premium: channel with the auto-updated seller leaderboard
   leaderboard_message_id: null,
   brand_color: null,       // Premium: accent colour (0xRRGGBB) of ticket panels, seller cards and stats
@@ -428,6 +430,20 @@ async function staleTickets(now) {
   return { close, remind };
 }
 
+/** Open, unclaimed tickets past their server's SLA that nobody was told about yet. */
+async function slaTickets(now, guildIds) {
+  if (!guildIds.length) return [];
+  const guilds = await col('settings').find({ _id: { $in: guildIds }, sla_hours: { $gt: 0 } }).toArray();
+  const out = [];
+  for (const g of guilds) {
+    out.push(...(await col('tickets')
+      .find({ guild_id: g._id, status: 'open', claimed_by: null, sla_notified: { $ne: true }, created_at: { $lt: now - g.sla_hours * 3_600_000 } })
+      .toArray()).map((tk) => ({ ...tk, _settings: g })));
+  }
+  return out;
+}
+const markSlaNotified = (id) => updateTicket(id, { sla_notified: true });
+
 // ---------- warnings ----------
 async function nextId(name) {
   const doc = await col('counters').findOneAndUpdate(
@@ -707,6 +723,7 @@ async function deleteGuildData(guildId) {
 }
 
 module.exports = {
+  slaTickets, markSlaNotified,
   addAudit, listAudit,
   getGlobalBan, addGlobalBan, removeGlobalBan, listGlobalBans,
   topSellers, analytics, leaderboardGuilds,

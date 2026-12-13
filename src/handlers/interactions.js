@@ -13,6 +13,12 @@ const message = require('../commands/message');
 const audit = require('../features/audit');
 
 async function route(i) {
+  // ----- autocomplete -----
+  if (i.isAutocomplete()) {
+    const cmd = i.client.commands.get(i.commandName);
+    return cmd?.autocomplete?.(i);
+  }
+
   // ----- slash commands -----
   if (i.isChatInputCommand()) {
     const cmd = i.client.commands.get(i.commandName);
