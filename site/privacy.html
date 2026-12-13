@@ -20,7 +20,7 @@
 </div></header>
 <main class="doc">
 <h1>Orderly — Privacy Policy</h1>
-<p><em>Last updated: 7 December 2026</em></p>
+<p><em>Last updated: 13 December 2026</em></p>
 <p>Orderly (&quot;the bot&quot;) is a Discord bot operated by <strong>joox.10</strong>. Support: <a href="https://discord.gg/pWtsJxC4qH">https://discord.gg/pWtsJxC4qH</a></p>
 <h2>1. What we collect and why</h2>
 <p>Orderly only processes data needed to run product rooms, tickets, warnings and logs in the servers that add it.</p>
@@ -32,10 +32,14 @@
 <tr><td>Ticket transcripts (HTML copy of the ticket conversation)</td><td>Let staff retrieve a conversation by its transcript code</td></tr>
 <tr><td>Warnings and reports (target/reporter/moderator IDs, reason, timestamps)</td><td>Moderation features</td></tr>
 <tr><td>Separator-line images uploaded by admins</td><td>Display the configured separator line</td></tr>
+<tr><td>Premium plan records (server ID, expiry date, a private note by the bot owner)</td><td>Apply the plan a server has</td></tr>
+<tr><td>Global block list (user ID, reason, date, who added it)</td><td>Let the bot owner block abusive or fraudulent accounts from using the bot in every server</td></tr>
+<tr><td>Web dashboard sign-in (your Discord ID, display name, avatar, and the list of servers you are in with your permissions there)</td><td>Show only the servers you manage and let you change their settings. Stored for up to 7 days, then deleted. The dashboard asks Discord only for the <code>identify</code> and <code>guilds</code> permissions.</td></tr>
 </tbody></table>
 <p>The bot reads message content (the privileged &quot;Message Content&quot; intent) <strong>only to process messages in rooms configured as product rooms and inside ticket channels</strong>. It does not sell, rent or share data, and does not use it for advertising or AI training.</p>
 <h2>2. Where data is stored</h2>
-<p>Data is stored in a MongoDB database operated by the bot owner (MongoDB Atlas). The bot runs on a third-party hosting provider. Data is transmitted over encrypted connections.</p>
+<p>Data is stored in a MongoDB database operated by the bot owner (MongoDB Atlas). The bot runs on a third-party hosting provider, and the web dashboard runs on Cloudflare. Data is transmitted over encrypted connections.</p>
+<p>The dashboard uses one cookie, <code>sid</code>, to keep you signed in. It is needed for the dashboard to work, is not used for tracking, and is removed when you sign out or after 7 days. The marketing pages use no analytics or advertising cookies.</p>
 <h2>3. Retention and deletion</h2>
 <ul>
 <li>Data is kept while the bot is in your server so features keep working. Warnings expire according to the server&#x27;s settings.</li>
@@ -45,6 +49,7 @@
 </ul>
 <h2>4. Who can see data</h2>
 <p>Server admins and staff of the server where the data was created, according to the server&#x27;s own permissions and log channels. The bot owner can access the database for maintenance and support only.</p>
+<p>The global block list is visible and editable only by the bot owner. If you are on it you will be told you are blocked when you try to use the bot; to ask for a review, contact us on the support server.</p>
 <h2>5. Children</h2>
 <p>Discord requires users to be at least 13 (or the minimum age in their country). Orderly is not intended for younger users.</p>
 <h2>6. Changes</h2>
