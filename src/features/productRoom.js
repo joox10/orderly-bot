@@ -12,6 +12,7 @@ const alerts = require('../utils/alerts');
 const { E } = require('../emojis');
 const messages = require('../utils/messages');
 const post = require('./postView');
+const { SUPPORT_URL } = require('../config');
 
 const EVERYONE_RE = /@(everyone|here)/i;
 const extractIds = (content, re) => [...new Set([...content.matchAll(re)].map((m) => m[1]))];
@@ -192,6 +193,12 @@ async function handleProductMessage(message, room) {
   const wl = await db.getWhitelist(guild.id);
   if (member && canBypass(member, wl)) {
     if (process.env.DEBUG) console.log(`[productRoom] skipped ${author.tag}: whitelisted (no delete)`);
+    return;
+  }
+
+  // 0) users the bot owner blocked everywhere
+  if (await db.getGlobalBan(author.id)) {
+    if (await deleteOriginal(message, t)) await dm(author, t('room.dm.global_banned', { e: E.blacklist, url: SUPPORT_URL }));
     return;
   }
 

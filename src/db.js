@@ -515,6 +515,28 @@ const removeBlacklist = async (g, u) => (await col('blacklist').deleteOne({ _id:
 const getBlacklist = (g, u) => col('blacklist').findOne({ _id: blKey(g, u) });
 const listBlacklist = (g) => col('blacklist').find({ guild_id: g }).sort({ at: 1 }).toArray();
 
+// ---------- global blacklist (bot owner only: blocks a user in every server) ----------
+let globalBans = null; // Map userId -> row, reloaded every minute
+let globalBansAt = 0;
+async function loadGlobalBans() {
+  if (globalBans && Date.now() - globalBansAt < 60_000) return globalBans;
+  const rows = await col('global_blacklist').find({}).toArray();
+  globalBans = new Map(rows.map((r) => [r._id, r]));
+  globalBansAt = Date.now();
+  return globalBans;
+}
+const getGlobalBan = async (userId) => (await loadGlobalBans()).get(userId) ?? null;
+async function addGlobalBan(userId, reason, by) {
+  await col('global_blacklist').updateOne({ _id: userId }, { $set: { user_id: userId, reason: reason || null, by, at: Date.now() } }, { upsert: true });
+  globalBans = null;
+}
+async function removeGlobalBan(userId) {
+  const res = await col('global_blacklist').deleteOne({ _id: userId });
+  globalBans = null;
+  return res.deletedCount > 0;
+}
+const listGlobalBans = async () => [...(await loadGlobalBans()).values()].sort((a, b) => a.at - b.at);
+
 // ---------- seller ----------
 async function sellerStats(guildId, userId) {
   const posts = await col('posts').find({ guild_id: guildId, author_id: userId }, { projection: { status: 1 } }).toArray();
@@ -670,6 +692,7 @@ async function deleteGuildData(guildId) {
 }
 
 module.exports = {
+  getGlobalBan, addGlobalBan, removeGlobalBan, listGlobalBans,
   topSellers, analytics, leaderboardGuilds,
   connect, close,
   getSettings, setSetting,

@@ -60,4 +60,13 @@ module.exports = {
   'cfg.words.test_hit': 'هيتمسك — بيطابق ||{word}||.',
   'cfg.words.test_miss': 'مش هيتمسك.',
   'cfg.words.test_basic': 'الخطة المجانية: مطابقة عادية بس. البريميوم بيمسك كمان الكتابة المموّهة زي `n1tr0` أو `7ـساب`.',
+  'ticket.global_banned': 'أنت محظور من استخدام Orderly. تواصل مع سيرفر دعم Orderly: {url}',
+  'room.dm.global_banned': '{e} اتمسحت رسالتك: أنت محظور من استخدام Orderly. تواصل مع سيرفر دعم Orderly: {url}',
+  'gban.empty': 'مفيش حد محظور.',
+  'gban.list_title': '**المحظورين في كل السيرفرات ({count})**',
+  'gban.is_banned': '<@{user}> محظور في كل السيرفرات. السبب: {reason}',
+  'gban.not_banned': '<@{user}> مش محظور.',
+  'gban.added': '<@{user}> اتحظر في كل السيرفرات.',
+  'gban.removed': '<@{user}> اتشال عنه الحظر.',
+  'gban.bad_target': 'مينفعش تحظر الحساب ده.',
 };

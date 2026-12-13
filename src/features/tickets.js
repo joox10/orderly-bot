@@ -9,6 +9,7 @@ const db = require('../db');
 const ui = require('../utils/ui');
 const i18n = require('../i18n');
 const premium = require('../premium');
+const { SUPPORT_URL } = require('../config');
 const { E } = require('../emojis');
 const { isSupport, isAdmin } = require('../utils/perms');
 const { log, logFile } = require('../utils/logger');
@@ -40,6 +41,10 @@ async function precheck(i, type) {
 
   const settings = await db.getSettings(guild.id);
 
+  if (await db.getGlobalBan(i.user.id)) {
+    await say(i, 'err', `${E.blacklist} ${t('ticket.global_banned', { url: SUPPORT_URL })}`);
+    return null;
+  }
   const banned = await db.getBlacklist(guild.id, i.user.id);
   if (banned) {
     await say(i, 'err', `${E.blacklist} ${t('ticket.blacklisted')}${banned.reason ? `\n${t('common.reason_line', { reason: banned.reason })}` : ''}`);

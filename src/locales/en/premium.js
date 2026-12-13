@@ -60,4 +60,13 @@ module.exports = {
   'cfg.words.test_hit': 'Caught — it matches ||{word}||.',
   'cfg.words.test_miss': 'Not caught.',
   'cfg.words.test_basic': 'Free plan: basic matching only. Premium also catches disguised spellings like `n1tr0` or `7ـساب`.',
+  'ticket.global_banned': 'You are blocked from using Orderly. Contact the Orderly support server: {url}',
+  'room.dm.global_banned': '{e} Your message was removed: you are blocked from using Orderly. Contact the Orderly support server: {url}',
+  'gban.empty': 'Nobody is blocked.',
+  'gban.list_title': '**Blocked everywhere ({count})**',
+  'gban.is_banned': '<@{user}> is blocked everywhere. Reason: {reason}',
+  'gban.not_banned': '<@{user}> is not blocked.',
+  'gban.added': '<@{user}> is now blocked in every server.',
+  'gban.removed': '<@{user}> is no longer blocked.',
+  'gban.bad_target': 'You cannot block that account.',
 };
