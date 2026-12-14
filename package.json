@@ -7,7 +7,10 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "deploy": "node src/deploy-commands.js"
+    "deploy": "node src/deploy-commands.js",
+    "build:web": "node scripts/build-web.js",
+    "web:dev": "node scripts/build-web.js && npx wrangler@4 pages dev web",
+    "test:dashboard": "node scripts/test-dashboard.mjs"
   },
   "engines": {
     "node": ">=20"
