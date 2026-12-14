@@ -60,6 +60,8 @@ module.exports = {
     '`/audit` — Premium: who changed which setting',
     '`/reply` — Premium: saved answers for tickets',
     '`/ticket-sla` — Premium: remind support about unclaimed tickets',
+    '`/rep` — give a seller a +rep with a comment',
+    '`/set-rep` — channel where new reps are announced',
     '`/set-card-theme` — Premium: change the look of seller cards',
     '`/priority` — Premium: mark a ticket normal, high or urgent',
     '`/blacklist` — block members from opening tickets',

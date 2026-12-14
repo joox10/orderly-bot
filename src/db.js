@@ -33,6 +33,7 @@ async function connect() {
     col('rooms').createIndex({ guild_id: 1 }),
     col('bypass_roles').createIndex({ guild_id: 1, role_id: 1 }, { unique: true }),
     col('whitelist').createIndex({ guild_id: 1 }),
+    col('reps').createIndex({ guild_id: 1, seller_id: 1, at: -1 }),
     col('posts').createIndex({ guild_id: 1 }),
     col('tickets').createIndex({ channel_id: 1 }),
     col('tickets').createIndex({ guild_id: 1, status: 1 }),
@@ -69,6 +70,7 @@ const SETTING_DEFAULTS = {
   sla_hours: 0,                  // Premium: remind support when a ticket is still unclaimed after this many hours (0 = off)
   canned_replies: [],            // Premium: [{ name, text }] saved answers for /reply send
   leaderboard_channel_id: null,  // Premium: channel with the auto-updated seller leaderboard
+  rep_channel_id: null,    // where each new rep is announced (optional)
   leaderboard_message_id: null,
   card_theme: 'default',   // Premium: seller card look (see utils/card.js THEMES), 'brand' uses brand_color
   brand_color: null,       // Premium: accent colour (0xRRGGBB) of ticket panels, seller cards and stats
@@ -714,6 +716,7 @@ async function deleteGuildData(guildId) {
     col('posts').deleteMany({ guild_id: guildId }),
     col('rooms').deleteMany({ guild_id: guildId }),
     col('bypass_roles').deleteMany({ guild_id: guildId }),
+    col('reps').deleteMany({ guild_id: guildId }),
     col('whitelist').deleteMany({ guild_id: guildId }),
     col('blacklist').deleteMany({ guild_id: guildId }),
     col('warnings').deleteMany({ guild_id: guildId }),
@@ -728,7 +731,19 @@ async function deleteGuildData(guildId) {
   for (const name of ['settings', 'bypass', 'line', 'whitelist']) forget(name, guildId);
 }
 
+// ---------- reputation ----------
+async function addRep(guildId, sellerId, giverId, text) {
+  await col('reps').insertOne({ guild_id: guildId, seller_id: sellerId, giver_id: giverId, text, at: Date.now() });
+}
+/** Timestamp of the newest rep this giver left for this seller, or 0. */
+async function lastRepAt(guildId, sellerId, giverId) {
+  const r = await col('reps').findOne({ guild_id: guildId, seller_id: sellerId, giver_id: giverId }, { sort: { at: -1 }, projection: { at: 1 } });
+  return r?.at ?? 0;
+}
+const repCount = (guildId, sellerId) => col('reps').countDocuments({ guild_id: guildId, seller_id: sellerId });
+
 module.exports = {
+  addRep, lastRepAt, repCount,
   slaTickets, markSlaNotified,
   addAudit, listAudit,
   getGlobalBan, addGlobalBan, removeGlobalBan, listGlobalBans,

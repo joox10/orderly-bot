@@ -55,9 +55,9 @@ async function sellerCard({ name, avatar, stats, labels, theme = 'default', acce
 
   const font = "font-family=\"DejaVu Sans, Noto Sans, Arial, sans-serif\"";
   const blocks = [
-    [labels.posts, stats.posts], [labels.sold, stats.sold], [labels.orders, stats.orders], [labels.completed, stats.completed],
+    [labels.posts, stats.posts], [labels.sold, stats.sold], [labels.orders, stats.orders], [labels.completed, stats.completed], [labels.reps, stats.reps ?? 0],
   ].map(([label, value], k) => {
-    const x = 300 + k * 150;
+    const x = 300 + k * 120;
     return `<text x="${x}" y="200" ${font} font-size="38" font-weight="700" fill="${th.text}">${esc(value)}</text>
 <text x="${x}" y="228" ${font} font-size="16" fill="${th.sub}">${esc(clip(label, 14))}</text>`;
   }).join('\n');

@@ -24,6 +24,7 @@ module.exports = {
     const theme = themed ? settings.card_theme ?? 'default' : 'default';
     const user = i.options.getUser('user') ?? i.user;
     const s = await db.sellerStats(i.guild.id, user.id);
+    const reps = await db.repCount(i.guild.id, user.id);
     const member = await i.guild.members.fetch(user.id).catch(() => null);
     const name = member?.displayName ?? user.globalName ?? user.username;
 
@@ -36,11 +37,9 @@ module.exports = {
         avatar,
         theme: theme === 'brand' ? 'default' : theme,
         accent: theme === 'brand' ? `#${accent.toString(16).padStart(6, '0')}` : null,
-        stats: { posts: s.posts, sold: s.sold, orders: s.orders, completed: s.completed, avg: s.rating.avg, n: s.rating.n },
-        labels: {
-          role: t('card.role'), posts: t('card.posts'), sold: t('card.sold'), orders: t('card.orders'),
-          completed: t('card.completed'), noRating: t('card.no_rating'), ratings: t('card.ratings'),
-        },
+        stats: { reps, posts: s.posts, sold: s.sold, orders: s.orders, completed: s.completed, avg: s.rating.avg, n: s.rating.n },
+        // the card image is always English, whatever the server language is
+        labels: { role: 'SELLER', posts: 'Posts', sold: 'Sold', orders: 'Orders', completed: 'Completed', reps: 'Reps', noRating: 'No ratings yet', ratings: 'ratings' },
       });
       if (png) {
         const container = new ContainerBuilder().setAccentColor(accent)
@@ -61,6 +60,7 @@ module.exports = {
     return ui.sayPublic(i, accent, `## ${E.seller} ${t('seller.title', { user: user.id })}`,
       [
         t('seller.posts', { n: s.posts }),
+        t('seller.reps', { n: reps }),
         t('seller.sold', { n: s.sold }),
         t('seller.orders', { n: s.orders, completed: s.completed }),
         s.rating.avg != null
