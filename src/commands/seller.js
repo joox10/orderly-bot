@@ -18,7 +18,10 @@ module.exports = {
   async execute(i) {
     await i.deferReply(); // public: visible to everyone
     const t = await i18n.forGuild(i.guild.id);
-    const accent = await premium.brandColor(i.guild.id, await db.getSettings(i.guild.id));
+    const settings = await db.getSettings(i.guild.id);
+    const accent = await premium.brandColor(i.guild.id, settings);
+    const themed = (await premium.getPlan(i.guild.id)).cardThemes;
+    const theme = themed ? settings.card_theme ?? 'default' : 'default';
     const user = i.options.getUser('user') ?? i.user;
     const s = await db.sellerStats(i.guild.id, user.id);
     const member = await i.guild.members.fetch(user.id).catch(() => null);
@@ -31,6 +34,8 @@ module.exports = {
       const png = await sellerCard({
         name,
         avatar,
+        theme: theme === 'brand' ? 'default' : theme,
+        accent: theme === 'brand' ? `#${accent.toString(16).padStart(6, '0')}` : null,
         stats: { posts: s.posts, sold: s.sold, orders: s.orders, completed: s.completed, avg: s.rating.avg, n: s.rating.n },
         labels: {
           role: t('card.role'), posts: t('card.posts'), sold: t('card.sold'), orders: t('card.orders'),

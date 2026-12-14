@@ -70,6 +70,7 @@ const SETTING_DEFAULTS = {
   canned_replies: [],            // Premium: [{ name, text }] saved answers for /reply send
   leaderboard_channel_id: null,  // Premium: channel with the auto-updated seller leaderboard
   leaderboard_message_id: null,
+  card_theme: 'default',   // Premium: seller card look (see utils/card.js THEMES), 'brand' uses brand_color
   brand_color: null,       // Premium: accent colour (0xRRGGBB) of ticket panels, seller cards and stats
   payment_methods: [],     // Premium: options of the payment-method menu in the order form (max 10)
   messages: {},            // custom texts edited with /message

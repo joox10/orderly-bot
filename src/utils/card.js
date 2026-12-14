@@ -1,6 +1,14 @@
 // Renders the seller card as a PNG (SVG -> PNG with sharp). `sharp` is loaded lazily so the bot still
 // runs (with a text fallback) if it is not installed.
 const W = 920;
+const THEMES = {
+  default: { bg1: '#23253a', bg2: '#171826', accent: '#5865f2', text: '#ffffff', sub: '#9aa0b4', line: '#33364d', off: '#3a3d52', body: '#d7dae6' },
+  midnight: { bg1: '#0b1020', bg2: '#05070f', accent: '#38bdf8', text: '#f1f5f9', sub: '#8a96b0', line: '#1e2a44', off: '#26324d', body: '#cbd5e1' },
+  sunset: { bg1: '#3b1d2f', bg2: '#1f1020', accent: '#fb7185', text: '#fff7f5', sub: '#c9a5ad', line: '#52283f', off: '#4a2a40', body: '#f3d9dc' },
+  emerald: { bg1: '#10302a', bg2: '#091a17', accent: '#34d399', text: '#f0fdf9', sub: '#8fb8ac', line: '#1d4a40', off: '#1f4a40', body: '#d1f0e6' },
+  light: { bg1: '#ffffff', bg2: '#eef1f8', accent: '#4f46e5', text: '#111827', sub: '#6b7280', line: '#d5d9e6', off: '#d1d5db', body: '#374151' },
+};
+const THEME_NAMES = Object.keys(THEMES);
 const H = 320;
 
 let sharpMod;
@@ -32,7 +40,8 @@ const star = (cx, cy, r, fill) => {
  * @param {object} d.labels        { role, posts, sold, orders, completed, noRating, ratings }
  * @returns {Promise<Buffer|null>} PNG, or null when sharp is unavailable
  */
-async function sellerCard({ name, avatar, stats, labels }) {
+async function sellerCard({ name, avatar, stats, labels, theme = 'default', accent = null }) {
+  const th = { ...(THEMES[theme] ?? THEMES.default), ...(accent ? { accent } : {}) };
   const sharp = getSharp();
   if (!sharp) return null;
 
@@ -49,34 +58,34 @@ async function sellerCard({ name, avatar, stats, labels }) {
     [labels.posts, stats.posts], [labels.sold, stats.sold], [labels.orders, stats.orders], [labels.completed, stats.completed],
   ].map(([label, value], k) => {
     const x = 300 + k * 150;
-    return `<text x="${x}" y="200" ${font} font-size="38" font-weight="700" fill="#ffffff">${esc(value)}</text>
-<text x="${x}" y="228" ${font} font-size="16" fill="#9aa0b4">${esc(clip(label, 14))}</text>`;
+    return `<text x="${x}" y="200" ${font} font-size="38" font-weight="700" fill="${th.text}">${esc(value)}</text>
+<text x="${x}" y="228" ${font} font-size="16" fill="${th.sub}">${esc(clip(label, 14))}</text>`;
   }).join('\n');
 
   const filled = stats.avg != null ? Math.round(stats.avg) : 0;
-  const stars = [0, 1, 2, 3, 4].map((k) => star(312 + k * 34, 268, 14, k < filled ? '#fbbf24' : '#3a3d52')).join('');
+  const stars = [0, 1, 2, 3, 4].map((k) => star(312 + k * 34, 268, 14, k < filled ? '#fbbf24' : th.off)).join('');
   const ratingText = stats.avg != null ? `${stats.avg.toFixed(1)}  (${stats.n} ${labels.ratings})` : labels.noRating;
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23253a"/><stop offset="1" stop-color="#171826"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${th.bg1}"/><stop offset="1" stop-color="${th.bg2}"/></linearGradient>
 <clipPath id="av"><circle cx="150" cy="160" r="88"/></clipPath>
 </defs>
 <rect width="${W}" height="${H}" rx="28" fill="url(#bg)"/>
-<rect x="0" y="0" width="12" height="${H}" rx="6" fill="#5865f2"/>
-<circle cx="150" cy="160" r="96" fill="#5865f2"/>
+<rect x="0" y="0" width="12" height="${H}" rx="6" fill="${th.accent}"/>
+<circle cx="150" cy="160" r="96" fill="${th.accent}"/>
 ${avatarUri
     ? `<image href="${avatarUri}" x="62" y="72" width="176" height="176" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>`
-    : `<circle cx="150" cy="160" r="88" fill="#3a3d52"/><text x="150" y="182" ${font} font-size="64" font-weight="700" fill="#fff" text-anchor="middle">${esc([...name][0] ?? '?')}</text>`}
-<text x="300" y="82" ${font} font-size="15" font-weight="700" letter-spacing="${/[\u0600-\u06FF]/.test(labels.role) ? 0 : 3}" fill="#5865f2">${esc(labels.role.toUpperCase())}</text>
-<text x="300" y="132" ${font} font-size="42" font-weight="700" fill="#ffffff">${esc(clip(name, 24))}</text>
-<line x1="300" y1="156" x2="${W - 40}" y2="156" stroke="#33364d" stroke-width="2"/>
+    : `<circle cx="150" cy="160" r="88" fill="${th.off}"/><text x="150" y="182" ${font} font-size="64" font-weight="700" fill="${th.text}" text-anchor="middle">${esc([...name][0] ?? '?')}</text>`}
+<text x="300" y="82" ${font} font-size="15" font-weight="700" letter-spacing="${/[\u0600-\u06FF]/.test(labels.role) ? 0 : 3}" fill="${th.accent}">${esc(labels.role.toUpperCase())}</text>
+<text x="300" y="132" ${font} font-size="42" font-weight="700" fill="${th.text}">${esc(clip(name, 24))}</text>
+<line x1="300" y1="156" x2="${W - 40}" y2="156" stroke="${th.line}" stroke-width="2"/>
 ${blocks}
 ${stars}
-<text x="${312 + 5 * 34 + 10}" y="274" ${font} font-size="18" fill="#d7dae6">${esc(ratingText)}</text>
+<text x="${312 + 5 * 34 + 10}" y="274" ${font} font-size="18" fill="${th.body}">${esc(ratingText)}</text>
 </svg>`;
 
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
-module.exports = { sellerCard };
+module.exports = { sellerCard, THEMES, THEME_NAMES };

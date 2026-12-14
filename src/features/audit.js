@@ -5,7 +5,7 @@ const premium = require('./../premium');
 
 /** Commands that change configuration, and the subcommands that only read. */
 const AUDITED = new Set([
-  'auto-close', 'banned-words', 'blacklist', 'language', 'message', 'post-cooldown', 'remove-room', 'set-color',
+  'auto-close', 'banned-words', 'blacklist', 'language', 'message', 'post-cooldown', 'remove-room', 'set-color', 'set-card-theme',
   'reply', 'set-leaderboard', 'set-line', 'ticket-sla', 'set-logs', 'set-ratings', 'set-support', 'setup-room', 'ticket-limit',
   'warn-roles', 'warn-settings', 'welcome-image', 'whitelist',
 ]);
