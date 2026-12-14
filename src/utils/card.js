@@ -40,7 +40,7 @@ const star = (cx, cy, r, fill) => {
  * @param {object} d.labels        { role, posts, sold, orders, completed, noRating, ratings }
  * @returns {Promise<Buffer|null>} PNG, or null when sharp is unavailable
  */
-async function sellerCard({ name, avatar, stats, labels, theme = 'default', accent = null }) {
+async function sellerCard({ name, avatar, stats, labels, theme = 'default', accent = null, verified = false }) {
   const th = { ...(THEMES[theme] ?? THEMES.default), ...(accent ? { accent } : {}) };
   const sharp = getSharp();
   if (!sharp) return null;
@@ -78,6 +78,7 @@ ${avatarUri
     ? `<image href="${avatarUri}" x="62" y="72" width="176" height="176" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>`
     : `<circle cx="150" cy="160" r="88" fill="${th.off}"/><text x="150" y="182" ${font} font-size="64" font-weight="700" fill="${th.text}" text-anchor="middle">${esc([...name][0] ?? '?')}</text>`}
 <text x="300" y="82" ${font} font-size="15" font-weight="700" letter-spacing="${/[\u0600-\u06FF]/.test(labels.role) ? 0 : 3}" fill="${th.accent}">${esc(labels.role.toUpperCase())}</text>
+${verified ? `<g transform="translate(${300 + 20 + labels.role.length * 12} 66)"><rect width="92" height="22" rx="11" fill="${th.accent}"/><path d="M10 11.5l3 3 5.5-6" stroke="${th.bg2}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="25" y="16" ${font} font-size="12" font-weight="700" fill="${th.bg2}">VERIFIED</text></g>` : ''}
 <text x="300" y="132" ${font} font-size="42" font-weight="700" fill="${th.text}">${esc(clip(name, 24))}</text>
 <line x1="300" y1="156" x2="${W - 40}" y2="156" stroke="${th.line}" stroke-width="2"/>
 ${blocks}

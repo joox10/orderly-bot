@@ -70,6 +70,7 @@ const SETTING_DEFAULTS = {
   sla_hours: 0,                  // Premium: remind support when a ticket is still unclaimed after this many hours (0 = off)
   canned_replies: [],            // Premium: [{ name, text }] saved answers for /reply send
   leaderboard_channel_id: null,  // Premium: channel with the auto-updated seller leaderboard
+  verified_sellers: [],          // Premium: user ids shown with a Verified badge on the seller card (max 50)
   rep_channel_id: null,    // where each new rep is announced (optional)
   leaderboard_message_id: null,
   card_theme: 'default',   // Premium: seller card look (see utils/card.js THEMES), 'brand' uses brand_color

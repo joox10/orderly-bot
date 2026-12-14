@@ -24,6 +24,7 @@ module.exports = {
     const theme = themed ? settings.card_theme ?? 'default' : 'default';
     const user = i.options.getUser('user') ?? i.user;
     const s = await db.sellerStats(i.guild.id, user.id);
+    const isVerified = settings.verified_sellers?.includes(user.id) ?? false;
     const reps = await db.repCount(i.guild.id, user.id);
     const member = await i.guild.members.fetch(user.id).catch(() => null);
     const name = member?.displayName ?? user.globalName ?? user.username;
@@ -35,6 +36,7 @@ module.exports = {
       const png = await sellerCard({
         name,
         avatar,
+        verified: isVerified,
         theme: theme === 'brand' ? 'default' : theme,
         accent: theme === 'brand' ? `#${accent.toString(16).padStart(6, '0')}` : null,
         stats: { reps, posts: s.posts, sold: s.sold, orders: s.orders, completed: s.completed, avg: s.rating.avg, n: s.rating.n },
