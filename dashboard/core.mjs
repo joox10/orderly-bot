@@ -144,7 +144,7 @@ export function createHandler({ data, sessions, discord, config, cache = newCach
     if (what === 'overview' && method === 'GET' && !arg) {
       const [plan, rooms, stats, settings] = await Promise.all([data.getPlan(gid), data.listRooms(gid), data.stats(gid), data.getSettings(gid)]);
       return json({
-        plan: { tier: plan.tier, expires_at: plan.expires_at, rooms: plan.rooms, ticketCap: plan.ticketCap, transcriptDays: plan.transcriptDays },
+        plan: { tier: plan.tier, expires_at: plan.expires_at, rooms: plan.rooms, ticketCap: plan.ticketCap, formQuestions: plan.formQuestions, transcriptDays: plan.transcriptDays },
         rooms: { used: rooms.length, enabled: rooms.filter((r) => r.enabled).length },
         stats, language: settings.language,
       });
@@ -218,6 +218,7 @@ export function createHandler({ data, sessions, discord, config, cache = newCach
             changes[k] = [...new Set(v)];
           } else return bad(`unknown_${k}`);
         }
+        if (changes.form_questions && changes.form_questions.length > (await data.getPlan(gid)).formQuestions) return bad('form_limit', 403);
         if (Object.keys(changes).length) await data.setSettings(gid, changes);
         return json({ ok: true, changed: Object.keys(changes) });
       }

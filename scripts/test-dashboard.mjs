@@ -193,6 +193,10 @@ assert.equal((await put({ support_role_id: '999999999999999999' })).j.error, 'ba
 assert.equal((await put({ logs_channel_id: CAT })).j.error, 'bad_logs_channel_id', 'a category is not a text channel');
 assert.equal((await put({ form_questions: ['a', ''] })).j.error, 'bad_form_questions');
 assert.equal((await put({ form_questions: Array(6).fill('q') })).j.error, 'bad_form_questions');
+assert.equal((await put({ form_questions: ['a', 'b', 'c'] })).j.error, 'form_limit', 'free plan: 2 form questions');
+mongo.tables.get('premium').get(GID).expires_at = null;
+assert.equal((await put({ form_questions: ['a', 'b', 'c', 'd', 'e'] })).s, 200, 'premium: 5 form questions');
+mongo.tables.get('premium').get(GID).expires_at = Date.now() - 1000;
 assert.equal((await put({ warn_roles: [ROLE_A, '1'] })).j.error, 'bad_warn_roles');
 assert.equal((await put({})).s, 200);
 assert.equal((await put({ support_role_id: ROLE_B, form_questions: ['Name?', ' Price? '], warn_action: 'none', logs_channel_id: CH(1), warn_roles: [ROLE_A, ROLE_A], ticket_limit: 4, banned_words: ['x'] })).s, 200);

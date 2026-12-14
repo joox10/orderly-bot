@@ -1,8 +1,8 @@
 // Plan limits and the tier rule, kept free of any database/Discord imports so the bot and the
 // dashboard (which runs on Cloudflare) use exactly the same numbers.
 const PLANS = {
-  free: { rooms: 3, ticketCap: 1, transcriptDays: 30 },
-  premium: { rooms: 30, ticketCap: 10, transcriptDays: null }, // null = no limit
+  free: { rooms: 3, ticketCap: 1, transcriptDays: 30, formQuestions: 2 },
+  premium: { rooms: 30, ticketCap: 10, transcriptDays: null, formQuestions: 5 }, // null = no limit
 };
 
 /** `row` is the document from the `premium` collection (or null). */
