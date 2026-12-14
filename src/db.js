@@ -33,6 +33,7 @@ async function connect() {
     col('rooms').createIndex({ guild_id: 1 }),
     col('bypass_roles').createIndex({ guild_id: 1, role_id: 1 }, { unique: true }),
     col('whitelist').createIndex({ guild_id: 1 }),
+    col('coupons').createIndex({ guild_id: 1, code: 1 }, { unique: true }),
     col('reps').createIndex({ guild_id: 1, seller_id: 1, at: -1 }),
     col('posts').createIndex({ guild_id: 1 }),
     col('tickets').createIndex({ channel_id: 1 }),
@@ -718,6 +719,7 @@ async function deleteGuildData(guildId) {
     col('rooms').deleteMany({ guild_id: guildId }),
     col('bypass_roles').deleteMany({ guild_id: guildId }),
     col('reps').deleteMany({ guild_id: guildId }),
+    col('coupons').deleteMany({ guild_id: guildId }),
     col('whitelist').deleteMany({ guild_id: guildId }),
     col('blacklist').deleteMany({ guild_id: guildId }),
     col('warnings').deleteMany({ guild_id: guildId }),
@@ -743,7 +745,34 @@ async function lastRepAt(guildId, sellerId, giverId) {
 }
 const repCount = (guildId, sellerId) => col('reps').countDocuments({ guild_id: guildId, seller_id: sellerId });
 
+// ---------- coupons (Premium) ----------
+/** @returns {Promise<boolean>} false when the code already exists */
+async function addCoupon(guildId, c) {
+  try {
+    await col('coupons').insertOne({ guild_id: guildId, code: c.code, percent: c.percent, max_uses: c.max_uses, used_by: [], expires_at: c.expires_at, created_by: c.created_by, created_at: Date.now() });
+    return true;
+  } catch (e) { if (e.code === 11000) return false; throw e; }
+}
+const removeCoupon = async (guildId, code) => (await col('coupons').deleteOne({ guild_id: guildId, code })).deletedCount > 0;
+const listCoupons = (guildId) => col('coupons').find({ guild_id: guildId }).sort({ created_at: -1 }).limit(25).toArray();
+const getCoupon = (guildId, code) => col('coupons').findOne({ guild_id: guildId, code });
+/** Atomic redeem: one use per member, respects the use cap and expiry. Returns the coupon, or null when it cannot be used. */
+async function redeemCoupon(guildId, code, userId, now = Date.now()) {
+  return col('coupons').findOneAndUpdate(
+    {
+      guild_id: guildId, code, used_by: { $ne: userId },
+      $and: [
+        { $or: [{ expires_at: null }, { expires_at: { $gt: now } }] },
+        { $or: [{ max_uses: null }, { $expr: { $lt: [{ $size: '$used_by' }, '$max_uses'] } }] },
+      ],
+    },
+    { $push: { used_by: userId } },
+    { returnDocument: 'after' },
+  );
+}
+
 module.exports = {
+  addCoupon, removeCoupon, listCoupons, getCoupon, redeemCoupon,
   addRep, lastRepAt, repCount,
   slaTickets, markSlaNotified,
   addAudit, listAudit,

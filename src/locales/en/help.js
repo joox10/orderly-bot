@@ -60,6 +60,7 @@ module.exports = {
     '`/audit` — Premium: who changed which setting',
     '`/reply` — Premium: saved answers for tickets',
     '`/ticket-sla` — Premium: remind support about unclaimed tickets',
+    '`/coupon` — Premium: discount codes customers apply in a ticket',
     '`/verify` — Premium: give a seller the Verified badge',
     '`/rep` — give a seller a +rep with a comment',
     '`/set-rep` — channel where new reps are announced',
