@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orderly — Discord sales and ticket bot</title>
 <meta name="description" content="Orderly turns Discord product rooms into a clean sales flow: organized posts, private order tickets, searchable transcripts and ratings. English and Arabic.">
-<meta name="theme-color" content="#0a1634">
+<meta name="theme-color" content="#0b1736">
 <meta property="og:title" content="Orderly — Discord sales and ticket bot">
 <meta property="og:description" content="Product rooms, private order tickets and automatic ratings for Discord sales servers.">
 <meta property="og:image" content="assets/banner.jpg">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,18 +35,29 @@
 
 <main id="top">
   <section class="hero">
-    <div class="wrap">
-      <img class="logo" src="assets/logo.png" alt="Orderly logo" width="84" height="84">
-      <h1>Orderly</h1>
-      <p class="lead" data-i18n="hero.lead">Turn your Discord product rooms into a clean sales flow: organized posts, private order tickets and automatic ratings.</p>
-      <div class="cta">
-        <a class="btn primary" data-invite href="https://discord.gg/pWtsJxC4qH" data-i18n="cta.add">Add to Discord</a>
-        <a class="btn" href="https://discord.gg/pWtsJxC4qH" data-i18n="cta.support">Support server</a>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>Orderly</h1>
+        <p class="lead" data-i18n="hero.lead">Turn your Discord product rooms into a clean sales flow: organized posts, private order tickets and automatic ratings.</p>
+        <div class="cta">
+          <a class="btn primary" data-invite href="https://discord.gg/pWtsJxC4qH" data-i18n="cta.add">Add to Discord</a>
+          <a class="btn" href="https://discord.gg/pWtsJxC4qH" data-i18n="cta.support">Support server</a>
+        </div>
+        <div class="chips">
+          <span class="chip" data-i18n="chip.orders">🛒 Orders</span>
+          <span class="chip" data-i18n="chip.tickets">🎫 Tickets</span>
+          <span class="chip" data-i18n="chip.ratings">⭐ Ratings</span>
+        </div>
       </div>
-      <div class="chips">
-        <span class="chip" data-i18n="chip.orders">🛒 Orders</span>
-        <span class="chip" data-i18n="chip.tickets">🎫 Tickets</span>
-        <span class="chip" data-i18n="chip.ratings">⭐ Ratings</span>
+      <div class="tk" aria-hidden="true">
+        <div class="tk-top"><span class="tk-code">TR-2K8F-91QA</span><span class="tk-state">Completed</span></div>
+        <div class="tk-body">
+          <div class="tk-item">Nitro Boost, 3 months</div>
+          <div class="tk-who">Seller: Sara</div>
+          <div class="tk-rows"><div><span>Ticket opened</span><b>2 min after the post</b></div><div><span>Closed with reason</span><b>Delivered</b></div><div><span>Transcript</span><b>Saved</b></div></div>
+        </div>
+        <div class="tk-perf"></div>
+        <div class="tk-foot"><span class="tk-stars">★★★★★</span><span>Rated by the buyer</span></div>
       </div>
     </div>
   </section>
@@ -112,6 +123,9 @@
             <li><span data-i18n="pro.7">Smart banned-word filter that catches disguised spellings like n1tr0 or b0t</span><span class="badge" data-i18n="badge.live">Live</span></li>
             <li><span data-i18n="pro.8">Saved replies for tickets and reminders when a ticket stays unclaimed</span><span class="badge" data-i18n="badge.live">Live</span></li>
             <li><span data-i18n="pro.9">Audit log: who changed which setting, kept for a year</span><span class="badge" data-i18n="badge.live">Live</span></li>
+            <li class="soon"><span data-i18n="pro.12">Seller card themes and a Verified badge for trusted sellers</span><span class="badge" data-i18n="badge.soon">Soon</span></li>
+            <li class="soon"><span data-i18n="pro.13">Discount coupons that customers apply inside their ticket</span><span class="badge" data-i18n="badge.soon">Soon</span></li>
+            <li class="soon"><span data-i18n="pro.14">Ticket priority: mark tickets normal, high or urgent</span><span class="badge" data-i18n="badge.soon">Soon</span></li>
             <li class="soon"><span data-i18n="pro.10">Web dashboard to manage rooms, settings and tickets</span><span class="badge" data-i18n="badge.soon">Soon</span></li>
             <li class="soon"><span data-i18n="pro.11">Later: seller card themes, per-room welcome image, commissions and coupons</span><span class="badge" data-i18n="badge.soon">Soon</span></li>
           </ul>
@@ -127,7 +141,7 @@
       <h2 data-i18n="cmd.title">Commands</h2>
       <p class="sub" data-i18n="cmd.sub">Type /help in your server to see them all with descriptions.</p>
       <div class="cmds">
-        <code>/help</code><code>/setup-room</code><code>/rooms</code><code>/seller</code><code>/stats</code><code>/set-support</code>
+        <code>/help</code><code>/setup-room</code><code>/rooms</code><code>/seller</code><code>/rep</code><code>/set-rep</code><code>/stats</code><code>/set-support</code>
         <code>/set-form</code><code>/set-payments</code><code>/set-color</code><code>/analytics</code><code>/set-leaderboard</code><code>/reply</code><code>/ticket-sla</code><code>/audit</code><code>/banned-words</code><code>/ticket-limit</code><code>/transcript</code><code>/warn</code><code>/whitelist</code>
         <code>/language</code><code>/premium</code><code>/ping</code>
       </div>

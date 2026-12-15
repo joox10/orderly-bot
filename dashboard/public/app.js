@@ -5,7 +5,7 @@
   // ---------- text (English / Arabic) ----------
   const D = {
     en: {
-      title: 'Dashboard', signin: 'Sign in with Discord', signin_sub: 'Manage rooms, tickets and moderation for your servers.', logout: 'Sign out',
+      title: 'Dashboard', signin: 'Sign in with Discord', signin_sub: 'Manage rooms, tickets and moderation for your servers.', signin_note: 'We only read your server list. Nothing is posted on your behalf.', logout: 'Sign out',
       servers: 'Your servers', servers_sub: 'Servers where you can manage the bot.', manage: 'Manage', add_bot: 'Add the bot', no_servers: 'No servers found. You need the Manage Server permission.',
       nav_overview: 'Overview', nav_rooms: 'Rooms', nav_tickets: 'Tickets', nav_access: 'Whitelist', nav_mod: 'Moderation', all_servers: 'All servers',
       plan: 'Plan', free: 'Free', premium: 'Premium', until: 'until', forever: 'no expiry', rooms: 'Rooms', open_tickets: 'Open tickets', total_tickets: 'Total tickets', rating: 'Average rating', none: '—',
@@ -25,7 +25,7 @@
       'err.room_limit': 'You reached your plan\'s room limit.', 'err.form_limit': 'Your plan allows fewer order-form questions (Free: 2, Premium: 5).', 'err.bad_channel': 'Pick a valid room.', 'err.bad_category': 'Pick a valid category.', 'err.role_needed': 'Pick at least one role for a role mention.', 'err.role_extra': 'Roles can only be used with the role mention.', 'err.bad_roles': 'One of the roles is not valid.', 'err.other_guild': 'That room belongs to another server.', 'err.forbidden': 'You cannot manage this server.', 'err.bot_not_in_guild': 'The bot is not in this server.', 'err.rate_limited': 'Too many requests. Wait a moment.',
     },
     ar: {
-      title: 'لوحة التحكم', signin: 'سجّل الدخول بديسكورد', signin_sub: 'تحكم في الرومات والتذاكر والإشراف لسيرفراتك.', logout: 'تسجيل الخروج',
+      title: 'لوحة التحكم', signin: 'سجّل الدخول بديسكورد', signin_sub: 'تحكم في الرومات والتذاكر والإشراف لسيرفراتك.', signin_note: 'بنقرا قايمة سيرفراتك بس. مفيش حاجة بتتنشر باسمك.', logout: 'تسجيل الخروج',
       servers: 'سيرفراتك', servers_sub: 'السيرفرات اللي تقدر تتحكم فيها في البوت.', manage: 'إدارة', add_bot: 'ضيف البوت', no_servers: 'مفيش سيرفرات. لازم تكون عندك صلاحية Manage Server.',
       nav_overview: 'نظرة عامة', nav_rooms: 'الرومات', nav_tickets: 'التذاكر', nav_access: 'الوايت ليست', nav_mod: 'الإشراف', all_servers: 'كل السيرفرات',
       plan: 'الباقة', free: 'مجانية', premium: 'بريميوم', until: 'لحد', forever: 'بدون انتهاء', rooms: 'الرومات', open_tickets: 'تذاكر مفتوحة', total_tickets: 'كل التذاكر', rating: 'متوسط التقييم', none: '—',
@@ -100,21 +100,48 @@
   const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB') : t('none'));
   const lines = (s) => s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 
+  // tiny inline icons (built with the DOM API, never innerHTML)
+  const ICONS = {
+    overview: ['M4 4h7v7H4z', 'M13 4h7v4h-7z', 'M13 10h7v10h-7z', 'M4 13h7v7H4z'],
+    rooms: ['M5 9h14', 'M5 15h14', 'M10 4 8 20', 'M16 4l-2 16'],
+    tickets: ['M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z', 'M14 6v2', 'M14 11v2', 'M14 16v2'],
+    access: ['M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z', 'M9 12l2 2 4-4'],
+    mod: ['M5 21V4', 'M5 4h12l-2 4 2 4H5'],
+    back: ['M15 6l-6 6 6 6'],
+  };
+  function icon(name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+    for (const d of ICONS[name]) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.append(p); }
+    return svg;
+  }
+  const langBtn = () => h('button', { class: 'ghost', type: 'button', onclick: () => setLang(lang === 'ar' ? 'en' : 'ar') }, lang === 'ar' ? 'EN' : 'عربي');
+  const logoutBtn = () => h('button', { class: 'ghost', type: 'button', onclick: async () => { await fetch('/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'orderly-dashboard' } }); state.me = null; state.meta = {}; location.hash = '#/'; route(); } }, t('logout'));
+  const brand = () => h('a', { class: 'brand', href: '#/' }, h('img', { src: 'assets/logo.png', alt: '', width: 30, height: 30 }), h('span', null, 'Orderly'));
+
   function chrome(content, guild, active) {
     const user = state.me.user;
-    const header = h('header', { class: 'top' }, h('div', { class: 'wrap' },
-      h('a', { class: 'brand', href: '#/' }, h('img', { src: 'assets/logo.png', alt: '', width: 32, height: 32 }), h('span', null, 'Orderly'), h('span', { class: 'pill' }, t('title'))),
-      h('nav', { class: 'links' },
-        h('span', { style: 'color:var(--mut);font-size:.9rem' }, user.name),
-        h('button', { class: 'btn small', type: 'button', onclick: () => setLang(lang === 'ar' ? 'en' : 'ar') }, lang === 'ar' ? 'EN' : 'عربي'),
-        h('button', { class: 'btn small', type: 'button', onclick: async () => { await fetch('/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'orderly-dashboard' } }); state.me = null; state.meta = {}; location.hash = '#/'; route(); } }, t('logout')))));
-    if (!guild) return [header, h('main', { class: 'shell solo' }, h('div', null, content))];
+    if (!guild) {
+      return h('div', { class: 'app solo' }, h('div', null,
+        h('div', { class: 'topbar' }, brand(), h('span', { class: 'sp' }), h('div', { class: 'who' }, h('b', null, user.name), langBtn(), logoutBtn())),
+        h('main', { class: 'main' }, content)));
+    }
     const nav = [['overview', 'nav_overview'], ['rooms', 'nav_rooms'], ['tickets', 'nav_tickets'], ['access', 'nav_access'], ['mod', 'nav_mod']];
-    const side = h('aside', { class: 'side' },
+    const side = h('aside', { class: 'side' }, brand(),
       h('div', { class: 'guild' }, guildIcon(guild), h('span', null, guild.name)),
-      nav.map(([k, label]) => h('a', { href: `#/g/${guild.id}/${k}`, class: k === active ? 'on' : '' }, t(label))),
-      h('a', { href: '#/' }, '← ' + t('all_servers')));
-    return [header, h('main', { class: 'shell' }, side, h('div', null, content))];
+      h('nav', { class: 'nav' }, nav.map(([k, label]) => h('a', { href: `#/g/${guild.id}/${k}`, class: k === active ? 'on' : '', 'aria-current': k === active ? 'page' : null }, icon(k), h('span', null, t(label))))),
+      h('div', { class: 'push' }),
+      h('a', { class: 'back', href: '#/' }, icon('back'), h('span', null, t('all_servers'))),
+      h('div', { class: 'who' }, h('b', null, user.name), langBtn(), logoutBtn()));
+    return h('div', { class: 'app' }, side, h('div', null,
+      h('div', { class: 'mhead' }, h('span', null, guild.name), h('span', { class: 'sp' }), langBtn()),
+      h('main', { class: 'main' }, content)));
+  }
+  const head = (title, sub) => h('div', { class: 'page-head' }, h('h1', { class: 'pt' }, title), sub ? h('p', { class: 'sub' }, sub) : null);
+  const stub = (value, label, pro) => h('div', { class: 'stub' + (pro ? ' pro' : '') }, h('div', { class: 'v' }, value), h('div', { class: 'perf' }), h('div', { class: 'l' }, label));
+  function skeleton() {
+    return [h('div', { class: 'sk h1' }), h('div', { class: 'sk p' }), h('div', { class: 'cards' }, [1, 2, 3, 4].map(() => h('div', { class: 'sk stub' }))), h('div', { class: 'sk panel' })];
   }
   function guildIcon(g) {
     return h('div', { class: 'av' }, g.icon ? h('img', { src: `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=64`, alt: '' }) : (g.name || '?').slice(0, 1).toUpperCase());
@@ -123,19 +150,21 @@
 
   // ---------- pages ----------
   function loginPage() {
-    show(h('div', { class: 'login' },
-      h('img', { src: 'assets/logo.png', alt: 'Orderly' }), h('h1', { class: 'pt' }, 'Orderly ' + t('title')), h('p', { class: 'sub' }, t('signin_sub')),
-      h('a', { class: 'btn primary', href: '/auth/login' }, t('signin')),
-      h('div', { style: 'margin-top:18px' }, h('button', { class: 'btn small', type: 'button', onclick: () => setLang(lang === 'ar' ? 'en' : 'ar') }, lang === 'ar' ? 'EN' : 'عربي'))));
+    show(h('div', { class: 'gate' },
+      h('div', { class: 'tools' }, h('button', { class: 'btn small', type: 'button', onclick: () => setLang(lang === 'ar' ? 'en' : 'ar') }, lang === 'ar' ? 'EN' : 'عربي')),
+      h('div', { class: 'ticket' },
+        h('div', { class: 'top' }, h('img', { src: 'assets/logo.png', alt: 'Orderly' }), h('h1', null, 'Orderly'), h('p', null, t('signin_sub'))),
+        h('div', { class: 'perf' }),
+        h('div', { class: 'stub-body' }, h('a', { class: 'btn primary', href: '/auth/login' }, t('signin')), h('small', null, t('signin_note'))))));
   }
 
   function serversPage() {
     const { guilds, inviteUrl } = state.me;
-    const cards = guilds.length ? guilds.map((g) => h('div', { class: 'card gcard' }, guildIcon(g), h('div', { class: 'grow' }, h('div', { class: 'nm' }, g.name)),
+    const cards = guilds.length ? guilds.map((g) => h('div', { class: 'gcard' }, guildIcon(g), h('div', { class: 'grow' }, h('div', { class: 'nm' }, g.name)),
       g.bot_in ? h('a', { class: 'btn small primary', href: `#/g/${g.id}/overview` }, t('manage'))
         : h('a', { class: 'btn small', href: `${inviteUrl}&guild_id=${g.id}&disable_guild_select=true`, target: '_blank', rel: 'noopener' }, t('add_bot'))))
       : h('p', { class: 'empty' }, t('no_servers'));
-    show(chrome([h('h1', { class: 'pt' }, t('servers')), h('p', { class: 'sub' }, t('servers_sub')), h('div', { class: 'guilds' }, cards)]));
+    show(chrome([head(t('servers'), t('servers_sub')), h('div', { class: 'guilds' }, cards)]));
   }
 
   async function overviewPage(g) {
@@ -144,15 +173,15 @@
     const lim = (v, unit) => (v == null ? t('unlimited') : unit ? `${v} ${unit}` : v);
     const langSel = select([['en', 'English'], ['ar', 'العربية']], o.language);
     show(chrome([
-      h('h1', { class: 'pt' }, t('nav_overview')), h('p', { class: 'sub' }, g.name),
+      head(t('nav_overview'), g.name),
       h('div', { class: 'cards' },
-        h('div', { class: 'card stat' }, h('div', { class: 'v' }, pro ? '⭐ ' + t('premium') : t('free')), h('div', { class: 'l' }, t('plan') + (pro ? ` · ${o.plan.expires_at ? t('until') + ' ' + fmtDate(o.plan.expires_at) : t('forever')}` : ''))),
-        h('div', { class: 'card stat' }, h('div', { class: 'v' }, `${o.rooms.used}/${o.plan.rooms}`), h('div', { class: 'l' }, t('rooms'))),
-        h('div', { class: 'card stat' }, h('div', { class: 'v' }, o.stats.totals.open), h('div', { class: 'l' }, t('open_tickets'))),
-        h('div', { class: 'card stat' }, h('div', { class: 'v' }, o.stats.totals.total), h('div', { class: 'l' }, t('total_tickets'))),
-        h('div', { class: 'card stat' }, h('div', { class: 'v' }, o.stats.rating.avg == null ? t('none') : `${o.stats.rating.avg.toFixed(2)} ★`), h('div', { class: 'l' }, t('rating')))),
+        stub(pro ? t('premium') : t('free'), t('plan') + (pro ? ` · ${o.plan.expires_at ? t('until') + ' ' + fmtDate(o.plan.expires_at) : t('forever')}` : ''), pro),
+        stub(`${o.rooms.used}/${o.plan.rooms}`, t('rooms')),
+        stub(o.stats.totals.open, t('open_tickets')),
+        stub(o.stats.totals.total, t('total_tickets')),
+        stub(o.stats.rating.avg == null ? t('none') : `${o.stats.rating.avg.toFixed(2)} ★`, t('rating'))),
       h('div', { class: 'panel' }, h('h2', null, t('limits')), h('div', { class: 'row' },
-        h('div', null, h('div', { class: 'l', style: 'color:var(--mut)' }, t('lim_rooms')), h('b', null, lim(o.plan.rooms))),
+        h('div', null, h('div', { style: 'color:var(--mut)' }, t('lim_rooms')), h('b', null, lim(o.plan.rooms))),
         h('div', null, h('div', { style: 'color:var(--mut)' }, t('lim_tickets')), h('b', null, lim(o.plan.ticketCap))),
         h('div', null, h('div', { style: 'color:var(--mut)' }, t('lim_tr')), h('b', null, lim(o.plan.transcriptDays, t('days')))))),
       h('div', { class: 'panel' }, h('h2', null, t('lang_title')), h('p', { class: 'sub' }, t('lang_sub')), field('', langSel),
@@ -188,7 +217,7 @@
         }) }, t('save')),
         editing ? h('button', { class: 'btn', type: 'button', onclick: () => roomsPage(g) }, t('cancel')) : null));
 
-    show(chrome([h('h1', { class: 'pt' }, t('nav_rooms')), h('p', { class: 'sub' }, t('rooms_sub')),
+    show(chrome([head(t('nav_rooms'), t('rooms_sub')),
       h('div', { class: 'panel' }, rows.length ? h('div', { class: 'tbl' }, h('table', null, h('thead', null, h('tr', null, [t('room_channel'), t('room_category'), t('room_mention'), t('status'), ''].map((x) => h('th', null, x)))), h('tbody', null, rows))) : h('p', { class: 'empty' }, t('no_rooms'))),
       form], g, 'rooms'));
   }
@@ -205,7 +234,7 @@
       h('td', null, h('span', { class: 'pill' + (x.status === 'open' ? ' on' : '') }, x.status === 'open' ? t('open') : t('closed'))),
       h('td', null, x.rating == null ? t('none') : x.rating + ' ★'), h('td', null, x.close_reason || t('none')), h('td', null, fmtDate(x.created_at)),
       h('td', null, x.status === 'closed' ? h('a', { class: 'btn small', href: `/api/guilds/${g.id}/transcripts/${x.code}`, download: '' }, t('transcript')) : null)));
-    show(chrome([h('h1', { class: 'pt' }, t('nav_tickets')),
+    show(chrome([head(t('nav_tickets')),
       h('div', { class: 'panel' }, h('h2', null, t('t_settings')),
         h('div', { class: 'row' }, field(t('t_limit'), limit, t('t_limit_h')), field(t('t_auto'), auto), field(t('t_support'), support), field(t('t_ratings'), ratings), field(t('t_logs'), logs)),
         h('div', { style: 'margin-top:14px' }, field(t('t_form'), form, t('t_form_h'))),
@@ -233,7 +262,7 @@
         h('b', null, t('members')), h('div', { class: 'tags', style: 'margin-top:8px' }, wl[kind].users.length ? wl[kind].users.map((id) => tagFor('user', id)) : h('span', { class: 'empty' }, t('nobody'))),
         h('div', { class: 'actions', style: 'margin:0' }, userIn, h('button', { class: 'btn', type: 'button', onclick: () => { if (!/^\d{15,22}$/.test(userIn.value.trim())) return toast(t('bad_id'), true); add('user', () => userIn.value.trim())(); } }, t('add'))));
     };
-    show(chrome([h('h1', { class: 'pt' }, t('nav_access')), h('p', { class: 'sub' }, t('wl_sub')), h('div', { class: 'twocol' }, section('bypass', t('wl_bypass')), section('mention', t('wl_mention')))], g, 'access'));
+    show(chrome([head(t('nav_access'), t('wl_sub')), h('div', { class: 'twocol' }, section('bypass', t('wl_bypass')), section('mention', t('wl_mention')))], g, 'access'));
   }
 
   async function modPage(g) {
@@ -245,7 +274,7 @@
     const picked = new Set(s.warn_roles || []);
     const boxes = meta.roles.map((r) => h('label', null, h('input', { type: 'checkbox', value: r.id, checked: picked.has(r.id) }), r.name));
     const words = h('textarea', { rows: 6 }, (s.banned_words || []).join('\n'));
-    show(chrome([h('h1', { class: 'pt' }, t('nav_mod')), h('p', { class: 'sub' }, t('mod_sub')),
+    show(chrome([head(t('nav_mod'), t('mod_sub')),
       h('div', { class: 'panel' }, h('h2', null, t('mod_settings')),
         h('div', { class: 'row' }, field(t('w_max'), max), field(t('w_days'), days), field(t('w_action'), action), field(t('w_timeout'), tmo), field(t('w_role'), role), field(t('cooldown'), cd)),
         h('div', { style: 'margin-top:14px' }, field(t('w_roles'), h('div', { class: 'chk' }, boxes))),
@@ -273,7 +302,8 @@
     if (!m) return serversPage();
     const g = state.me.guilds.find((x) => x.id === m[1] && x.bot_in);
     if (!g) { location.hash = '#/'; return; }
-    show(h('div', { class: 'login' }, h('p', { class: 'sub' }, t('loading'))));
+    show(chrome(skeleton(), g, m[2]));
+    window.scrollTo(0, 0);
     const pages = { overview: overviewPage, rooms: roomsPage, tickets: ticketsPage, access: accessPage, mod: modPage };
     try { await (pages[m[2]] || overviewPage)(g); }
     catch (e) { if (e.message === 'unauthorized') { state.me = null; return loginPage(); } toast(errText(e), true); }
