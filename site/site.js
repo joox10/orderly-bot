@@ -15,7 +15,7 @@ const ORDERLY = {
   // ---------- language (English default, Arabic with RTL) ----------
   var D = {
     en: {
-      'nav.features': 'Features', 'nav.pricing': 'Pricing', 'nav.faq': 'FAQ', 'nav.support': 'Support',
+      'nav.dash': 'Dashboard', 'nav.features': 'Features', 'nav.pricing': 'Pricing', 'nav.faq': 'FAQ', 'nav.support': 'Support',
       'hero.lead': 'Turn your Discord product rooms into a clean sales flow: organized posts, private order tickets and automatic ratings.',
       'cta.add': 'Add to Discord', 'cta.support': 'Support server',
       'chip.orders': '🛒 Orders', 'chip.tickets': '🎫 Tickets', 'chip.ratings': '⭐ Ratings',
@@ -61,7 +61,7 @@ const ORDERLY = {
       'foot.terms': 'Terms of Service', 'foot.privacy': 'Privacy Policy', 'foot.dev': 'Developer: joox.10 · © 2026'
     },
     ar: {
-      'nav.features': 'المميزات', 'nav.pricing': 'الباقات', 'nav.faq': 'أسئلة', 'nav.support': 'الدعم',
+      'nav.dash': 'لوحة التحكم', 'nav.features': 'المميزات', 'nav.pricing': 'الباقات', 'nav.faq': 'أسئلة', 'nav.support': 'الدعم',
       'hero.lead': 'حوّل رومات المنتجات في ديسكورد لتجربة بيع منظمة: منشورات مرتبة، تذاكر طلب خاصة وتقييم تلقائي.',
       'cta.add': 'ضيف البوت', 'cta.support': 'سيرفر الدعم',
       'chip.orders': '🛒 طلبات', 'chip.tickets': '🎫 تذاكر', 'chip.ratings': '⭐ تقييم',
