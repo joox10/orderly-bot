@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orderly commands</title>
+<meta name="description" content="Orderly turns Discord product rooms into a clean sales flow: organized posts, private order tickets, searchable transcripts and ratings. English and Arabic.">
+<meta name="theme-color" content="#0b1736">
+<meta property="og:title" content="Orderly — Discord sales and ticket bot">
+<meta property="og:description" content="Product rooms, private order tickets and automatic ratings for Discord sales servers.">
+<meta property="og:image" content="assets/banner.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--#header-->
+<main>
+  <div class="page-hero"><div class="wrap"><h1 data-i18n="cmd.title">Commands</h1><p data-i18n="cmd.sub">Type /help in your server to see them all with descriptions.</p></div></div>
+  <div class="search"><div class="wrap"><input id="q" type="search" data-i18n-ph="cmd.search" placeholder="Search commands" autocomplete="off" aria-label="Search commands"></div></div>
+  <div class="wrap" id="cmds">
+<!--#commands-->
+    <p class="empty-search" id="none" hidden data-i18n="cmd.none">No command matches your search.</p>
+  </div>
+  <div style="height:56px"></div>
+</main>
+<!--#footer-->
+<script src="site.js"></script>
+</body>
+</html>

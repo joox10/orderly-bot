@@ -51,13 +51,20 @@ const ORDERLY = {
       'pro.13': 'Discount coupons that customers apply inside their ticket',
       'pro.14': 'Ticket priority: mark tickets normal, high or urgent',
       'badge.soon': 'Soon', 'badge.live': 'Live',
-      'pro.cta': 'Get Premium', 'pro.note': 'Premium is activated per server. Ask in the support server.',
+      'pro.cta': 'Get Premium', 'pro.note': 'Open a ticket in the support server to get started.',
       'cmd.title': 'Commands', 'cmd.sub': 'Type /help in your server to see them all with descriptions.',
       'faq.title': 'Questions',
       'q1': 'Which permissions does the bot need?', 'a1': 'View Channels, Send and Manage Messages, Embed Links, Attach Files, Manage Channels, Manage Roles, Manage Webhooks and Moderate Members. They are used to create ticket channels, republish posts and apply warnings.',
       'q2': 'Is it really free?', 'a2': 'Yes. The core features are free with limits (3 rooms, 1 open ticket per member, 2 form questions, 30-day transcripts). Premium raises them.',
       'q3': 'What data do you store?', 'a3': 'Only what the bot needs: server settings, rooms, posts, tickets, warnings and transcripts. See the Privacy Policy for details.',
-      'q4': 'How do I get Premium?', 'a4': 'Join the support server and send your server ID. It is activated by the bot owner, and /premium status shows the plan.',
+      'q4': 'How do I get Premium?', 'a4': 'Open a ticket in the support server and we will set it up for you. Premium is per server.',
+      'nav.commands': 'Commands', 'nav.premium': 'Premium',
+      'teaser.title': 'Premium for bigger shops', 'teaser.sub': '30 rooms, more tickets per member, analytics, a seller leaderboard, coupons, themes and more.', 'teaser.cta': 'See Premium',
+      'faq.sub': 'The short answers.',
+      'band.title': 'Run your next sale on Orderly', 'band.sub': 'Add the bot in a minute, then manage everything from Discord or the dashboard.',
+      'cmd.search': 'Search commands', 'cmd.none': 'No command matches your search.', 'cmd.t.pro': 'Premium', 'cmd.t.admin': 'Admin',
+      'g.start': 'Getting started', 'g.sales': 'Sales and rooms', 'g.tickets': 'Tickets', 'g.mod': 'Moderation', 'g.brand': 'Premium tools', 'g.more': 'More',
+      'foot.tag': 'Product rooms, order tickets and ratings for Discord shops.', 'foot.product': 'Product', 'foot.help': 'Help',
       'foot.terms': 'Terms of Service', 'foot.privacy': 'Privacy Policy', 'foot.dev': 'Developer: joox.10 · © 2026'
     },
     ar: {
@@ -97,13 +104,20 @@ const ORDERLY = {
       'pro.13': 'كوبونات خصم العميل بيطبقها جوه التذكرة',
       'pro.14': 'أولوية التذاكر: عادية أو عالية أو عاجلة',
       'badge.soon': 'قريبًا', 'badge.live': 'متاح',
-      'pro.cta': 'احصل على البريميوم', 'pro.note': 'البريميوم بيتفعّل لكل سيرفر. كلمنا في سيرفر الدعم.',
+      'pro.cta': 'احصل على البريميوم', 'pro.note': 'افتح تذكرة في سيرفر الدعم عشان نبدأ.',
       'cmd.title': 'الأوامر', 'cmd.sub': 'اكتب <span dir="ltr">/help</span> في سيرفرك عشان تشوفهم كلهم مع الشرح.',
       'faq.title': 'أسئلة',
       'q1': 'البوت محتاج أنهي صلاحيات؟', 'a1': 'عرض الرومات، إرسال وإدارة الرسائل، تضمين الروابط، إرفاق الملفات، إدارة الرومات والرتب والويب هوك، وتقييد الأعضاء. بتتستخدم لإنشاء رومات التذاكر وإعادة نشر المنشورات وتطبيق التحذيرات.',
       'q2': 'هو مجاني فعلًا؟', 'a2': 'أيوه. المميزات الأساسية مجانية بحدود (3 رومات، تذكرة مفتوحة واحدة لكل عضو، سؤالين في الفورم، ترانسكربت 30 يوم). والبريميوم بيرفعها.',
       'q3': 'بتخزنوا إيه من البيانات؟', 'a3': 'اللي البوت محتاجه بس: إعدادات السيرفر والرومات والمنشورات والتذاكر والتحذيرات والترانسكربت. التفاصيل في سياسة الخصوصية.',
-      'q4': 'أجيب البريميوم إزاي؟', 'a4': 'ادخل سيرفر الدعم وابعت ID السيرفر. صاحب البوت بيفعّله، وأمر <span dir="ltr">/premium status</span> بيوريك الباقة.',
+      'q4': 'أجيب البريميوم إزاي؟', 'a4': 'افتح تذكرة في سيرفر الدعم وهنفعّله لك. البريميوم لكل سيرفر.',
+      'nav.commands': 'الأوامر', 'nav.premium': 'بريميوم',
+      'teaser.title': 'بريميوم للمتاجر الكبيرة', 'teaser.sub': '30 روم، تذاكر أكتر لكل عضو، تحليلات، ترتيب البائعين، كوبونات، أشكال وأكتر.', 'teaser.cta': 'شوف بريميوم',
+      'faq.sub': 'إجابات مختصرة.',
+      'band.title': 'ابدأ بيعك الجاي مع Orderly', 'band.sub': 'ضيف البوت في دقيقة، وبعدها تحكم في كل حاجة من ديسكورد أو لوحة التحكم.',
+      'cmd.search': 'ابحث في الأوامر', 'cmd.none': 'مفيش أمر مطابق لبحثك.', 'cmd.t.pro': 'بريميوم', 'cmd.t.admin': 'للإدارة',
+      'g.start': 'البداية', 'g.sales': 'المبيعات والرومات', 'g.tickets': 'التذاكر', 'g.mod': 'الإشراف', 'g.brand': 'أدوات بريميوم', 'g.more': 'أخرى',
+      'foot.tag': 'رومات منتجات وتذاكر طلب وتقييمات لمتاجر ديسكورد.', 'foot.product': 'المنتج', 'foot.help': 'المساعدة',
       'foot.terms': 'شروط الخدمة', 'foot.privacy': 'سياسة الخصوصية', 'foot.dev': 'المطوّر: joox.10 · © 2026'
     }
   };
@@ -119,6 +133,7 @@ const ORDERLY = {
       if (d[k] == null) return;
       if (d[k].indexOf('<span') !== -1) el.innerHTML = d[k]; else el.textContent = d[k]; // strings come from this file only
     });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { var k = el.getAttribute('data-i18n-ph'); if (d[k]) el.setAttribute('placeholder', d[k]); });
     var btn = document.getElementById('lang');
     if (btn) { btn.textContent = lang === 'ar' ? 'EN' : 'عربي'; btn.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'); }
     try { localStorage.setItem('orderly-lang', lang); } catch (e) { /* storage can be blocked */ }
@@ -129,4 +144,19 @@ const ORDERLY = {
   if (document.querySelector('[data-i18n]')) apply(start);
   var btn = document.getElementById('lang');
   if (btn) btn.addEventListener('click', function () { apply(current === 'ar' ? 'en' : 'ar'); });
+
+  // highlight the current page in the header
+  var page = (location.pathname.split('/').pop() || 'index.html').replace('.html', '');
+  document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.getAttribute('data-nav') === page) a.classList.add('on'); });
+
+  // command search
+  var q = document.getElementById('q');
+  if (q) {
+    q.addEventListener('input', function () {
+      var term = q.value.trim().toLowerCase(), any = false;
+      document.querySelectorAll('.cmd-row').forEach(function (r) { var hit = !term || r.textContent.toLowerCase().indexOf(term) !== -1; r.hidden = !hit; if (hit) any = true; });
+      document.querySelectorAll('.cmd-group').forEach(function (g) { g.hidden = !g.querySelector('.cmd-row:not([hidden])'); });
+      var none = document.getElementById('none'); if (none) none.hidden = any;
+    });
+  }
 })();

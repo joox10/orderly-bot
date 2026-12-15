@@ -116,6 +116,13 @@
     for (const d of ICONS[name]) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.append(p); }
     return svg;
   }
+  const themeBtn = () => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const mk = (cls, ds, circle) => { const s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); if (circle) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '4'); s.append(c); } const p = document.createElementNS(ns, 'path'); p.setAttribute('d', ds); s.append(p); return s; };
+    return h('button', { class: 'themebtn', type: 'button', 'data-theme-toggle': '', 'aria-label': 'Switch theme' },
+      mk('i-moon', 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'),
+      mk('i-sun', 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', true));
+  };
   const langBtn = () => h('button', { class: 'ghost', type: 'button', onclick: () => setLang(lang === 'ar' ? 'en' : 'ar') }, lang === 'ar' ? 'EN' : 'عربي');
   const logoutBtn = () => h('button', { class: 'ghost', type: 'button', onclick: async () => { await fetch('/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'orderly-dashboard' } }); state.me = null; state.meta = {}; location.hash = '#/'; route(); } }, t('logout'));
   const brand = () => h('a', { class: 'brand', href: '#/' }, h('img', { src: 'assets/logo.png', alt: '', width: 30, height: 30 }), h('span', null, 'Orderly'));
@@ -124,7 +131,7 @@
     const user = state.me.user;
     if (!guild) {
       return h('div', { class: 'app solo' }, h('div', null,
-        h('div', { class: 'topbar' }, brand(), h('span', { class: 'sp' }), h('div', { class: 'who' }, h('b', null, user.name), langBtn(), logoutBtn())),
+        h('div', { class: 'topbar' }, brand(), h('span', { class: 'sp' }), h('div', { class: 'who' }, h('b', null, user.name), themeBtn(), langBtn(), logoutBtn())),
         h('main', { class: 'main' }, content)));
     }
     const nav = [['overview', 'nav_overview'], ['rooms', 'nav_rooms'], ['tickets', 'nav_tickets'], ['access', 'nav_access'], ['mod', 'nav_mod']];
@@ -133,9 +140,9 @@
       h('nav', { class: 'nav' }, nav.map(([k, label]) => h('a', { href: `#/g/${guild.id}/${k}`, class: k === active ? 'on' : '', 'aria-current': k === active ? 'page' : null }, icon(k), h('span', null, t(label))))),
       h('div', { class: 'push' }),
       h('a', { class: 'back', href: '#/' }, icon('back'), h('span', null, t('all_servers'))),
-      h('div', { class: 'who' }, h('b', null, user.name), langBtn(), logoutBtn()));
+      h('div', { class: 'who' }, h('b', null, user.name), themeBtn(), langBtn(), logoutBtn()));
     return h('div', { class: 'app' }, side, h('div', null,
-      h('div', { class: 'mhead' }, h('span', null, guild.name), h('span', { class: 'sp' }), langBtn()),
+      h('div', { class: 'mhead' }, h('span', null, guild.name), h('span', { class: 'sp' }), themeBtn(), langBtn()),
       h('main', { class: 'main' }, content)));
   }
   const head = (title, sub) => h('div', { class: 'page-head' }, h('h1', { class: 'pt' }, title), sub ? h('p', { class: 'sub' }, sub) : null);
@@ -151,7 +158,7 @@
   // ---------- pages ----------
   function loginPage() {
     show(h('div', { class: 'gate' },
-      h('div', { class: 'tools' }, h('button', { class: 'btn small', type: 'button', onclick: () => setLang(lang === 'ar' ? 'en' : 'ar') }, lang === 'ar' ? 'EN' : 'عربي')),
+      h('div', { class: 'tools' }, themeBtn(), h('button', { class: 'btn small', type: 'button', onclick: () => setLang(lang === 'ar' ? 'en' : 'ar') }, lang === 'ar' ? 'EN' : 'عربي')),
       h('div', { class: 'ticket' },
         h('div', { class: 'top' }, h('img', { src: 'assets/logo.png', alt: 'Orderly' }), h('h1', null, 'Orderly'), h('p', null, t('signin_sub'))),
         h('div', { class: 'perf' }),
