@@ -22,7 +22,7 @@ Members post in a **product room** → Orderly deletes the post and re-publishes
 - **Per-server language** — English or Arabic with `/language`.
 - **Owner alerts** — a DM when the bot lacks a permission somewhere.
 
-Run `/help` for a menu with every command. New in 1.4: seller card as an image, `/ping`, optional ticket welcome image (`/welcome-image`), ops log channel (`OPS_LOG_CHANNEL_ID`). Developer/agent handoff: see `PROJECT.md`.
+Run `/help` for a menu with every command. New in 1.4: seller card as an image, `/ping`, optional ticket welcome image (`/welcome-image`), ops log channel (`OPS_LOG_CHANNEL_ID`).
 
 ## Quick start (for server admins)
 1. Add the bot and give it: View Channels, Send Messages, Manage Messages, Manage Webhooks, Attach Files, Embed Links, Read Message History, Manage Channels, Manage Roles, Moderate Members (for timeouts).
