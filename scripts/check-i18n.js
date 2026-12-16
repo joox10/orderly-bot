@@ -41,6 +41,21 @@ for (const k of Object.keys(ar)) if (!(k in en)) fail(`in ar but not en: ${k}`);
 const ph = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 for (const k of Object.keys(en)) if (k in ar && ph(en[k]) !== ph(ar[k])) fail(`placeholder mismatch: ${k}  en{${ph(en[k])}} ar{${ph(ar[k])}}`);
 
+// every slash-command description needs its Arabic text (src/locales/command-descriptions.js)
+{
+  const AR = require('../src/locales/command-descriptions');
+  const seen = new Set();
+  const walk = (o) => { seen.add(o.description); (o.options ?? []).forEach(walk); };
+  const fs2 = require('fs');
+  for (const f of fs2.readdirSync(require('path').join(__dirname, '../src/commands')).filter((x) => x.endsWith('.js'))) {
+    walk(require('../src/commands/' + f).data.toJSON());
+  }
+  for (const d of seen) {
+    if (!AR[d]) fail(`no Arabic command description for: ${d}`);
+    else if (AR[d].length > 100) fail(`Arabic description over 100 chars: ${d}`);
+  }
+}
+
 console.log(`${Object.keys(en).length} en keys, ${Object.keys(ar).length} ar keys, ${used.size} static + ${dynamic.size} dynamic usages`);
 if (bad) { console.error(`${bad} problem(s)`); process.exit(1); }
 console.log('✓ i18n OK');

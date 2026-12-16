@@ -29,15 +29,22 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
 
 client.once(Events.ClientReady, (c) => {
   console.log(`✅ Logged in as ${c.user.tag} — ${c.guilds.cache.size} server(s), ${client.commands.size} commands`);
-  // status: "Listening to /help", alternating with the server count
-  const presences = () => [
-    { name: '/help', type: ActivityType.Listening },
-    { name: `${c.guilds.cache.size} servers`, type: ActivityType.Watching },
-  ];
+  // status rotates every minute: users + servers, /help, dashboard link
+  const presences = () => {
+    const users = c.guilds.cache.reduce((n, g) => n + (g.memberCount ?? 0), 0);
+    return [
+      { name: `${users.toLocaleString('en-US')} users in ${c.guilds.cache.size} servers`, type: ActivityType.Watching },
+      { name: '/help', type: ActivityType.Listening },
+      { name: 'custom', state: '🌐 orderly-bot.pages.dev/dashboard', type: ActivityType.Custom },
+    ];
+  };
   let presenceIdx = 0;
-  const rotate = () => c.user.setPresence({ status: 'online', activities: [presences()[presenceIdx++ % 2]] });
+  const rotate = () => {
+    const list = presences();
+    c.user.setPresence({ status: 'online', activities: [list[presenceIdx++ % list.length]] });
+  };
   rotate();
-  setInterval(rotate, 5 * 60 * 1000).unref();
+  setInterval(rotate, 60 * 1000).unref();
   alerts.init(c);
   opsLog.init(c);
   opsLog.post('ok', '✅ Orderly is online', [`**Servers:** ${c.guilds.cache.size}`, `**Commands:** ${client.commands.size}`, `**Node:** ${process.version}`]);
