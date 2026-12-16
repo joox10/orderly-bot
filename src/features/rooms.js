@@ -105,6 +105,7 @@ async function buildPreview(guild, room, { confirmable = false } = {}) {
       t('room.pv.mention', { value: mentionLabel(t, room) }),
       t('room.pv.category', { id: room.category_id }),
       t('room.pv.line', { value: lineSource(t, room, settings) }),
+      t('room.pv.sellers', { value: room.seller_role_ids?.length ? room.seller_role_ids.map((id) => `<@&${id}>`).join(' ') : (settings.seller_roles?.length ? t('room.pv.sellers_server') : t('room.pv.sellers_any')) }),
     ].join('\n'),
     '---',
     t('room.pv.footer'));

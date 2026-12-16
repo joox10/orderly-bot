@@ -196,8 +196,8 @@ async function handleProductMessage(message, room) {
     return;
   }
 
-  // 0a) only members with a seller role may post, when the server set seller roles
-  const sellerRoles = settings.seller_roles ?? [];
+  // 0a) only members with a seller role may post (room roles win over the server-wide /seller-roles)
+  const sellerRoles = room.seller_role_ids?.length ? room.seller_role_ids : (settings.seller_roles ?? []);
   if (sellerRoles.length && !(member && sellerRoles.some((id) => member.roles.cache.has(id)))) {
     if (await deleteOriginal(message, t)) {
       await dm(author, t('room.dm.not_seller', { e: E.warn, channel: channel.id, roles: sellerRoles.map((id) => `<@&${id}>`).join(' ') }));

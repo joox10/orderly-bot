@@ -133,6 +133,7 @@ function normalizeRoom(doc) {
   return {
     ...doc,
     mention_role_ids: doc.mention_role_ids ?? (doc.mention_role_id ? [doc.mention_role_id] : []),
+    seller_role_ids: doc.seller_role_ids ?? [],
     enabled: doc.enabled !== false,
   };
 }
@@ -144,6 +145,7 @@ async function upsertRoom(r) {
     mention_role_ids: r.mention_role_ids ?? [],
     category_id: r.category_id,
   };
+  if (r.seller_role_ids !== undefined) set.seller_role_ids = r.seller_role_ids;
   const onInsert = { channel_id: r.channel_id, webhook_id: null, webhook_token: null, created_at: Date.now() };
   for (const key of ['enabled', 'line_file']) {
     if (r[key] !== undefined) set[key] = r[key];
