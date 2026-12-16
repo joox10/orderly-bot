@@ -7,7 +7,7 @@ const premium = require('./../premium');
 const AUDITED = new Set([
   'auto-close', 'banned-words', 'blacklist', 'language', 'message', 'post-cooldown', 'remove-room', 'set-color', 'set-card-theme', 'set-rep', 'verify', 'coupon',
   'reply', 'set-leaderboard', 'set-line', 'ticket-sla', 'set-logs', 'set-ratings', 'set-support', 'setup-room', 'ticket-limit',
-  'warn-roles', 'warn-settings', 'welcome-image', 'whitelist',
+  'seller-roles', 'warn-roles', 'warn-settings', 'welcome-image', 'whitelist',
 ]);
 const READ_ONLY_SUBS = new Set(['list', 'check', 'test', 'show', 'status', 'view', 'send', 'apply']);
 /** Commands that open a form: they are recorded when the form is submitted instead. */

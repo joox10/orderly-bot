@@ -44,6 +44,7 @@ module.exports = {
     'Every post has a **Warn** button: a regular member sends a report to the staff; an authorized member issues an official warning (post deleted + DM + expiry).',
     '`/warn add|remove|edit|history` — manage warnings (authorized roles)',
     '`/warn-settings` — max warnings, expiry, action (timeout / remove role), report cooldown',
+    '`/seller-roles` — only members with these roles can post in product rooms',
     '`/warn-roles` — roles allowed to warn',
   ].join('\n'),
   'help.tickets': [

@@ -196,6 +196,15 @@ async function handleProductMessage(message, room) {
     return;
   }
 
+  // 0a) only members with a seller role may post, when the server set seller roles
+  const sellerRoles = settings.seller_roles ?? [];
+  if (sellerRoles.length && !(member && sellerRoles.some((id) => member.roles.cache.has(id)))) {
+    if (await deleteOriginal(message, t)) {
+      await dm(author, t('room.dm.not_seller', { e: E.warn, channel: channel.id, roles: sellerRoles.map((id) => `<@&${id}>`).join(' ') }));
+    }
+    return;
+  }
+
   // 0) users the bot owner blocked everywhere
   if (await db.getGlobalBan(author.id)) {
     if (await deleteOriginal(message, t)) await dm(author, t('room.dm.global_banned', { e: E.blacklist, url: SUPPORT_URL }));

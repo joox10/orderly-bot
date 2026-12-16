@@ -29,6 +29,7 @@ const SETTING_DEFAULTS = {
   warn_action: 'timeout',  // timeout | remove_role | none
   warn_timeout_minutes: 1440,
   warn_remove_role_id: null,
+  seller_roles: [],        // roles allowed to post in product rooms (empty = anyone)
   warn_roles: [],          // roles allowed to warn (Administrators always can)
   report_cooldown: 60,     // seconds between reports from the same member
   language: 'en',          // server language: en | ar (set with /language)

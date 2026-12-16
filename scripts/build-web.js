@@ -18,7 +18,7 @@ fs.copyFileSync(path.join(root, 'site', 'theme.js'), path.join(out, 'dashboard',
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const GROUPS = [
   ['g.start', 'Getting started', ['help', 'ping', 'language', 'premium']],
-  ['g.sales', 'Sales and rooms', ['setup-room', 'rooms', 'room-preview', 'remove-room', 'set-line', 'seller', 'rep', 'set-rep', 'stats', 'post-cooldown', 'whitelist', 'banned-words']],
+  ['g.sales', 'Sales and rooms', ['setup-room', 'rooms', 'room-preview', 'remove-room', 'set-line', 'seller', 'seller-roles', 'rep', 'set-rep', 'stats', 'post-cooldown', 'whitelist', 'banned-words']],
   ['g.tickets', 'Tickets', ['set-support', 'set-form', 'set-payments', 'ticket-limit', 'auto-close', 'welcome-image', 'transcript', 'note', 'priority', 'reply', 'ticket-sla', 'coupon', 'set-logs', 'set-ratings', 'message']],
   ['g.mod', 'Moderation', ['warn', 'warn-roles', 'warn-settings', 'blacklist']],
   ['g.brand', 'Premium tools', ['set-color', 'set-card-theme', 'verify', 'analytics', 'set-leaderboard', 'audit']],
