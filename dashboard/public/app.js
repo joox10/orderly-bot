@@ -20,7 +20,7 @@
       transcript: 'Transcript', no_tickets: 'No tickets yet.', open: 'open', closed: 'closed',
       wl_sub: 'Whitelisted members skip the product-room rules.', wl_bypass: 'Ignored (posts are left alone)', wl_mention: 'May ping roles and members', add_role: 'Add a role', add_user: 'Add a member by ID', add: 'Add', roles: 'Roles', members: 'Members', nobody: 'Nobody yet.', bad_id: 'Enter a valid member ID.',
       mod_sub: 'Warnings, banned words and the post cooldown.', w_max: 'Warnings before action', w_days: 'Warning expires after (days)', w_action: 'Action', a_timeout: 'Timeout', a_remove_role: 'Remove a role', a_none: 'Nothing',
-      w_timeout: 'Timeout length (minutes)', w_role: 'Role to remove', w_roles: 'Roles allowed to warn', cooldown: 'Post cooldown (seconds, 0 = off)', banned: 'Banned words', banned_h: 'One per line.', mod_settings: 'Moderation settings',
+      w_timeout: 'Timeout length (minutes)', w_role: 'Role to remove', w_roles: 'Roles allowed to warn', s_roles: 'Seller roles', s_roles_h: 'Only members with one of these roles can post in product rooms. Leave all unchecked to let anyone post. A room can also set its own roles with /setup-room.', cooldown: 'Post cooldown (seconds, 0 = off)', banned: 'Banned words', banned_h: 'One per line.', mod_settings: 'Moderation settings',
       loading: 'Loading…', error: 'Something went wrong.',
       'err.room_limit': 'You reached your plan\'s room limit.', 'err.form_limit': 'Your plan allows fewer order-form questions (Free: 2, Premium: 5).', 'err.bad_channel': 'Pick a valid room.', 'err.bad_category': 'Pick a valid category.', 'err.role_needed': 'Pick at least one role for a role mention.', 'err.role_extra': 'Roles can only be used with the role mention.', 'err.bad_roles': 'One of the roles is not valid.', 'err.other_guild': 'That room belongs to another server.', 'err.forbidden': 'You cannot manage this server.', 'err.bot_not_in_guild': 'The bot is not in this server.', 'err.rate_limited': 'Too many requests. Wait a moment.',
     },
@@ -40,7 +40,7 @@
       transcript: 'الترانسكربت', no_tickets: 'مفيش تذاكر لسه.', open: 'مفتوحة', closed: 'مقفولة',
       wl_sub: 'الأعضاء في الوايت ليست بيتخطوا قواعد رومات المنتجات.', wl_bypass: 'متجاهَلين (منشوراتهم بتتساب)', wl_mention: 'يقدروا يمنشنوا رتب وأعضاء', add_role: 'إضافة رتبة', add_user: 'إضافة عضو بالـ ID', add: 'إضافة', roles: 'الرتب', members: 'الأعضاء', nobody: 'مفيش حد لسه.', bad_id: 'اكتب ID عضو صحيح.',
       mod_sub: 'التحذيرات والكلمات الممنوعة وفاصل المنشورات.', w_max: 'عدد التحذيرات قبل الإجراء', w_days: 'التحذير بينتهي بعد (أيام)', w_action: 'الإجراء', a_timeout: 'تقييد مؤقت', a_remove_role: 'سحب رتبة', a_none: 'ولا حاجة',
-      w_timeout: 'مدة التقييد (دقايق)', w_role: 'الرتبة اللي تتسحب', w_roles: 'رتب مسموح لها بالتحذير', cooldown: 'فاصل بين المنشورات (ثواني، 0 = مقفول)', banned: 'الكلمات الممنوعة', banned_h: 'كلمة في كل سطر.', mod_settings: 'إعدادات الإشراف',
+      w_timeout: 'مدة التقييد (دقايق)', w_role: 'الرتبة اللي تتسحب', w_roles: 'رتب مسموح لها بالتحذير', s_roles: 'رتب البائعين', s_roles_h: 'اللي معاه واحدة من الرتب دي بس ينشر في رومات المنتجات. سيبهم كلهم من غير اختيار عشان أي حد ينشر. وكمان تقدر تحدد رتب لكل روم من /setup-room.', cooldown: 'فاصل بين المنشورات (ثواني، 0 = مقفول)', banned: 'الكلمات الممنوعة', banned_h: 'كلمة في كل سطر.', mod_settings: 'إعدادات الإشراف',
       loading: 'جاري التحميل…', error: 'حصلت مشكلة.',
       'err.room_limit': 'وصلت للحد الأقصى من الرومات في باقتك.', 'err.form_limit': 'باقتك بتسمح بأسئلة أقل في فورم الطلب (المجانية 2، بريميوم 5).', 'err.bad_channel': 'اختار روم صحيح.', 'err.bad_category': 'اختار كاتيجوري صحيحة.', 'err.role_needed': 'اختار رتبة واحدة على الأقل لمنشن الرتب.', 'err.role_extra': 'الرتب بتتستخدم مع منشن الرتب بس.', 'err.bad_roles': 'إحدى الرتب مش صحيحة.', 'err.other_guild': 'الروم ده تابع لسيرفر تاني.', 'err.forbidden': 'مش مسموح لك تتحكم في السيرفر ده.', 'err.bot_not_in_guild': 'البوت مش موجود في السيرفر ده.', 'err.rate_limited': 'طلبات كتير. استنى شوية.',
     },
@@ -280,16 +280,19 @@
     const role = select([['', t('none')], ...meta.roles.map((r) => [r.id, r.name])], s.warn_remove_role_id || '');
     const picked = new Set(s.warn_roles || []);
     const boxes = meta.roles.map((r) => h('label', null, h('input', { type: 'checkbox', value: r.id, checked: picked.has(r.id) }), r.name));
+    const sellerPicked = new Set(s.seller_roles || []);
+    const sellerBoxes = meta.roles.map((r) => h('label', null, h('input', { type: 'checkbox', value: r.id, checked: sellerPicked.has(r.id) }), r.name));
     const words = h('textarea', { rows: 6 }, (s.banned_words || []).join('\n'));
     show(chrome([head(t('nav_mod'), t('mod_sub')),
       h('div', { class: 'panel' }, h('h2', null, t('mod_settings')),
         h('div', { class: 'row' }, field(t('w_max'), max), field(t('w_days'), days), field(t('w_action'), action), field(t('w_timeout'), tmo), field(t('w_role'), role), field(t('cooldown'), cd)),
         h('div', { style: 'margin-top:14px' }, field(t('w_roles'), h('div', { class: 'chk' }, boxes))),
+        h('div', { style: 'margin-top:14px' }, field(t('s_roles'), h('div', { class: 'chk' }, sellerBoxes), t('s_roles_h'))),
         h('div', { style: 'margin-top:14px' }, field(t('banned'), words, t('banned_h'))),
         h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'button', onclick: guarded(async () => {
           await api('PUT', `/guilds/${g.id}/settings`, {
             warn_max: Number(max.value), warn_days: Number(days.value), warn_action: action.value, warn_timeout_minutes: Number(tmo.value), warn_remove_role_id: role.value || null,
-            warn_roles: boxes.map((l) => l.firstChild).filter((i) => i.checked).map((i) => i.value), post_cooldown: Number(cd.value), banned_words: lines(words.value),
+            warn_roles: boxes.map((l) => l.firstChild).filter((i) => i.checked).map((i) => i.value), seller_roles: sellerBoxes.map((l) => l.firstChild).filter((i) => i.checked).map((i) => i.value), post_cooldown: Number(cd.value), banned_words: lines(words.value),
           });
           toast(t('saved'));
         }) }, t('save'))))], g, 'mod'));

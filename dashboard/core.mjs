@@ -203,7 +203,7 @@ export function createHandler({ data, sessions, discord, config, cache = newCach
       if (method === 'GET') {
         const s = await data.getSettings(gid);
         const out = {};
-        for (const k of [...Object.keys(FIELDS), ...ROLE_FIELDS, ...CHANNEL_FIELDS, 'warn_roles']) out[k] = s[k] ?? null;
+        for (const k of [...Object.keys(FIELDS), ...ROLE_FIELDS, ...CHANNEL_FIELDS, 'warn_roles', 'seller_roles']) out[k] = s[k] ?? null;
         return json(out);
       }
       if (method === 'PUT') {
@@ -215,6 +215,9 @@ export function createHandler({ data, sessions, discord, config, cache = newCach
           else if (CHANNEL_FIELDS.includes(k)) { if (v !== null && !(isId(v) && meta.channels.some((c) => c.id === v))) return bad(`bad_${k}`); changes[k] = v; }
           else if (k === 'warn_roles') {
             if (!Array.isArray(v) || v.length > 25 || v.some((id) => !meta.roles.some((r) => r.id === id))) return bad('bad_warn_roles');
+            changes[k] = [...new Set(v)];
+          } else if (k === 'seller_roles') {
+            if (!Array.isArray(v) || v.length > 10 || v.some((id) => id === gid || !meta.roles.some((r) => r.id === id))) return bad('bad_seller_roles');
             changes[k] = [...new Set(v)];
           } else return bad(`unknown_${k}`);
         }
